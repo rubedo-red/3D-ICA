@@ -4,8 +4,8 @@ std::vector<SubmeshInfo> cube_primitive_submeshes() {
 	std::vector<SubmeshInfo> result;
 	for (size_t i = 0; i < 6; i++) {
 		Material mat = {
-			.specular = 0.5f,
-			.diffuse = primitive_colors[i%(sizeof(primitive_colors)/sizeof(glm::vec3))]
+			.specular = {1.f, 1.f, 1.f},
+			.tint = primitive_colors[i%(sizeof(primitive_colors)/sizeof(glm::vec3))]
 		};
 		SubmeshInfo sm = {
 			.element_count = 6,

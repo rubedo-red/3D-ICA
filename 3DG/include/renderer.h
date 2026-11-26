@@ -6,6 +6,24 @@
 #include "primitives.h"
 #include "skybox.h"
 
+struct MeshShaderUniformLocations {
+	GLuint material_tint{0};
+	GLuint material_specular{0};
+	GLuint material_shininess{0};
+	GLuint material_diffuse_map{0};
+	GLuint material_specular_map{0};
+	GLuint material_normal_map{0};
+	GLuint directional_light_direction{0};
+	GLuint directional_light_color{0};
+	GLuint view_direction{0};
+	GLuint ambient_light{0};
+	GLuint lighting_enabled{0};
+	GLuint mesh_transform{0};
+	GLuint view_transform{0};
+
+	MeshShaderUniformLocations() {};
+	MeshShaderUniformLocations(GLuint shader_program);
+};
 
 class Renderer {
 public:
@@ -23,6 +41,9 @@ public:
 	glm::mat4 projection_matrix{glm::mat4{1.f}};
 
 private:
+	
+	MeshShaderUniformLocations mesh_uniforms;
+
 	GLuint mesh_shader{0};
 	GLuint skybox_shader{0};
 	

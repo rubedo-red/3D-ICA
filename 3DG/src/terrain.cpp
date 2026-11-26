@@ -15,7 +15,7 @@ Mesh create_terrain_mesh(std::string img_path, std::string texture_path, size_t 
 		if (texture_img.data != nullptr ) {
 			glGenTextures(1, &texture);
 			glBindTexture(GL_TEXTURE_2D, texture);
-			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, texture_img.width, texture_img.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, texture_img.data);
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8_ALPHA8, texture_img.width, texture_img.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, texture_img.data);
 			glGenerateMipmap(GL_TEXTURE_2D);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -67,7 +67,7 @@ Mesh create_terrain_mesh(std::string img_path, std::string texture_path, size_t 
 	}
 
 	Material mat = {
-		.specular = 0.f,
+		.specular = {0.f, 0.f, 0.f},
 		.diffuse_texture = texture
 	};
 	

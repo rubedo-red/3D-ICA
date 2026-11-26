@@ -40,7 +40,6 @@ Mesh model_to_mesh(const std::string& model) {
 		std::cout << "assimp error: " << importer.GetErrorString() << std::endl;
 	};
 
-
 	aiMatrix4x4 trans;
 	std::vector<Material> materials;
 	materials.reserve(scene->mNumMaterials);
@@ -49,13 +48,14 @@ Mesh model_to_mesh(const std::string& model) {
 	std::vector<VertexData> verts;
 	std::vector<GLuint> indices;
 
-
 	for (size_t i{0}; i < scene->mNumMaterials; i++) {
 		auto& asset_material = *scene->mMaterials[i];
 		aiColor3D diffuse;
 		aiColor3D specular;
+		float shininess{32.f};
 		if (AI_SUCCESS != asset_material.Get(AI_MATKEY_COLOR_DIFFUSE, diffuse)) diffuse = {1.f, 1.f, 1.f};
 		if (AI_SUCCESS != asset_material.Get(AI_MATKEY_COLOR_SPECULAR, specular)) specular = {0.4f, 0.4f, 0.4f}; 
+		//if (AI_SUCCESS != asset_material.Get(AI_MATKEY_SHININESS, shininess)) shininess = 32.f; 
 		
 		aiString diffuse_texture_path;
 		aiString specular_texture_path;
@@ -72,7 +72,7 @@ Mesh model_to_mesh(const std::string& model) {
 			&diffuse_texture_path,
 			NULL, NULL, NULL, NULL, NULL // we don't care about these ( for now )
 		)) {
-			diffuse_texture = texture_from_ai(scene, diffuse_texture_path.C_Str(), parent_path);
+			diffuse_texture = texture_from_ai(scene, diffuse_texture_path.C_Str(), parent_path, true);
 		}
 		if (AI_SUCCESS == asset_material.GetTexture(
 			aiTextureType_SPECULAR, 
@@ -80,7 +80,7 @@ Mesh model_to_mesh(const std::string& model) {
 			&specular_texture_path,
 			NULL, NULL, NULL, NULL, NULL
 		)) {
-			specular_texture = texture_from_ai(scene, specular_texture_path.C_Str(), parent_path);
+			specular_texture = texture_from_ai(scene, specular_texture_path.C_Str(), parent_path, false);
 		}
 		if (AI_SUCCESS == asset_material.GetTexture(
 			aiTextureType_NORMALS, 
@@ -88,12 +88,13 @@ Mesh model_to_mesh(const std::string& model) {
 			&normal_texture_path,
 			NULL, NULL, NULL, NULL, NULL
 		)) {
-			normal_texture = texture_from_ai(scene, normal_texture_path.C_Str(), parent_path);
+			normal_texture = texture_from_ai(scene, normal_texture_path.C_Str(), parent_path, false);
 		}
 
 		Material material = {
-			.specular = std::max(std::max(specular.r, specular.g), specular.b),
-			.diffuse = { diffuse.r, diffuse.g, diffuse.b },
+			.specular = {specular.r, specular.g, specular.b},
+			.tint = { diffuse.r, diffuse.g, diffuse.b },
+			.shininess = shininess,
 			.diffuse_texture = diffuse_texture,
 			.specular_texture = specular_texture,
 			.normal_texture = normal_texture
@@ -138,7 +139,7 @@ Mesh model_to_mesh(const std::string& model) {
 	return Mesh(verts, indices, parts);
 }
 
-GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path, std::filesystem::path parent_path) {
+GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path, std::filesystem::path parent_path, bool use_srgb) {
 	stbi_set_flip_vertically_on_load(1);
 	GLuint* data{nullptr};
 	int width, height, channels;
@@ -164,7 +165,7 @@ GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path,
 	GLuint gltext{0};
 	glGenTextures(1, &gltext);
 	glBindTexture(GL_TEXTURE_2D, gltext);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+	glTexImage2D(GL_TEXTURE_2D, 0, use_srgb ? GL_SRGB8_ALPHA8 : GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
 	glGenerateMipmap(GL_TEXTURE_2D);
 	glBindTexture(GL_TEXTURE_2D, 0);
 	stbi_image_free(data);

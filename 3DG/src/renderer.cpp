@@ -8,10 +8,27 @@ Renderer::Renderer() :
 {
 	set_default_flags();
 	create_mesh_shader();
+	mesh_uniforms = MeshShaderUniformLocations{mesh_shader};
 	create_skybox();
 	create_skybox_shader();
 	if (default_texture == 0) create_default_texture();
 	set_projection(glm::radians(50.f), 1.f, 0.15f, 1000.f);
+}
+
+MeshShaderUniformLocations::MeshShaderUniformLocations(GLuint mesh_shader) {
+	material_tint = glGetUniformLocation(mesh_shader, "material.tint");
+	material_specular = glGetUniformLocation(mesh_shader, "material.specular");
+	material_shininess = glGetUniformLocation(mesh_shader, "material.shininess");
+	material_diffuse_map = glGetUniformLocation(mesh_shader, "material.diffuse_map");
+	material_specular_map = glGetUniformLocation(mesh_shader, "material.specular_map");
+	material_normal_map = glGetUniformLocation(mesh_shader, "material.normal_map");
+	directional_light_direction = glGetUniformLocation(mesh_shader, "directional_light.direction");
+	directional_light_color = glGetUniformLocation(mesh_shader, "directional_light.color");
+	view_direction = glGetUniformLocation(mesh_shader, "view_direction");
+	ambient_light = glGetUniformLocation(mesh_shader, "ambient_light");
+	lighting_enabled = glGetUniformLocation(mesh_shader, "lighting_enabled");
+	mesh_transform = glGetUniformLocation(mesh_shader, "mesh_transform");
+	view_transform = glGetUniformLocation(mesh_shader, "view_transform");
 }
 
 void Renderer::set_wireframe(bool enable) {
@@ -20,7 +37,7 @@ void Renderer::set_wireframe(bool enable) {
 
 void Renderer::set_lighting_enable(bool enable) {
 	glUseProgram(mesh_shader);
-	glUniform1i(glGetUniformLocation(mesh_shader, "light_enable"), enable);
+	glUniform1i(mesh_uniforms.lighting_enabled, enable);
 }
 
 void Renderer::create_skybox() {
@@ -49,6 +66,7 @@ void Renderer::set_default_flags() {
 	glEnable(GL_CULL_FACE);
 	glCullFace(GL_BACK);
 	glFrontFace(GL_CCW);
+	glEnable(GL_FRAMEBUFFER_SRGB);
 #if defined(_DEBUG)			
 	int flags{ 0 };
 	glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
@@ -105,24 +123,39 @@ void Renderer::clear() {
 
 void Renderer::render_mesh(const Mesh& mesh, const glm::mat4& view_matrix) {
 	glUseProgram(mesh_shader);
-	GLuint transform_loc = glGetUniformLocation(mesh_shader, "view_transform");
-	GLuint mesh_transform_loc = glGetUniformLocation(mesh_shader, "obj_transform");
-	GLuint color_loc = glGetUniformLocation(mesh_shader, "obj_color");
-	GLuint view_pos_loc = glGetUniformLocation(mesh_shader, "view_pos");
-	GLuint specular_loc = glGetUniformLocation(mesh_shader, "specular_value");
-	glm::mat4 base_trans = projection_matrix * view_matrix;
-	glm::vec3 color = {1.f, 1.f, 1.f};
-	glUniformMatrix4fv(mesh_transform_loc, 1, GL_FALSE, glm::value_ptr(mesh.transform.matrix()));
 	glBindVertexArray(mesh.VAO);
+
+	glUniform3f(mesh_uniforms.directional_light_direction, 0.f, -1.f, 0.f);
+	glUniform3f(mesh_uniforms.directional_light_color, 1.f, 1.f, 1.f);
+	glUniform3f(mesh_uniforms.ambient_light, 0.20f, 0.20f, 0.2125f);
+	glUniform3f(mesh_uniforms.view_direction, -view_matrix[0][2], -view_matrix[1][2], -view_matrix[2][2]);
+	glUniformMatrix4fv(mesh_uniforms.view_transform, 1, GL_FALSE, glm::value_ptr(projection_matrix*view_matrix));
+
 	for (auto& submesh : mesh.submeshes) {
-		glm::mat4 trans = submesh.transform * base_trans;
-		glUniform3f(view_pos_loc, trans[3][0], trans[3][1], trans[3][2]);
-		glUniform1f(specular_loc, submesh.material.specular);
-		glUniformMatrix4fv(transform_loc, 1, GL_FALSE, glm::value_ptr(trans));
-		glUniform3f(color_loc, submesh.material.diffuse.r, submesh.material.diffuse.g, submesh.material.diffuse.b);
-		// if no texture, use 1x1 white texture
-		if (submesh.material.diffuse_texture == 0) glBindTexture(GL_TEXTURE_2D, default_texture);
-		else glBindTexture(GL_TEXTURE_2D, submesh.material.diffuse_texture);
+		glActiveTexture(GL_TEXTURE0);
+		if (submesh.material.diffuse_texture != 0)
+			glBindTexture(GL_TEXTURE_2D, submesh.material.diffuse_texture);
+		else
+			glBindTexture(GL_TEXTURE_2D, default_texture);
+		glActiveTexture(GL_TEXTURE1);
+		if (submesh.material.specular_texture != 0)
+			glBindTexture(GL_TEXTURE_2D, submesh.material.specular_texture);
+		else 
+			glBindTexture(GL_TEXTURE_2D, default_texture);
+		glActiveTexture(GL_TEXTURE2);
+		glBindTexture(GL_TEXTURE_2D, submesh.material.normal_texture);
+		glActiveTexture(GL_TEXTURE0);
+
+		glUniform1i(mesh_uniforms.material_diffuse_map, 0);
+		glUniform1i(mesh_uniforms.material_specular_map, 1);
+		glUniform1i(mesh_uniforms.material_normal_map, 2);
+
+		glUniform3fv(mesh_uniforms.material_tint, 1, glm::value_ptr(submesh.material.tint));
+		glUniform3fv(mesh_uniforms.material_specular, 1, glm::value_ptr(submesh.material.specular));
+		glUniform1f(mesh_uniforms.material_shininess, submesh.material.shininess);
+
+		glm::mat4 trans = mesh.transform.matrix() * submesh.transform;
+		glUniformMatrix4fv(mesh_uniforms.mesh_transform, 1, GL_FALSE, glm::value_ptr(trans));
 		glDrawElements(GL_TRIANGLES, submesh.element_count, GL_UNSIGNED_INT, (void*)(submesh.start_index*sizeof(GLuint)));
 	}
 	glBindVertexArray(0);

@@ -31,7 +31,7 @@ int main()
 	m2.transform.translate = {0.f, -0.5f, -5.f};
 	m2.transform.scale = {0.004f, 0.004f, 0.004f};
 
-	Mesh m4 = model_to_mesh("Data/Models/Sphere/sphere.obj");
+	Mesh m4 = model_to_mesh("Data/Models/Test/Crate-01.obj");
 	m4.transform.translate = {-2.5f, 0.5f, -4.f};
 
 	Mesh m3 = model_to_mesh("Data/Models/Jeep/jeep.obj");

@@ -25,8 +25,9 @@ struct VertexData {
 };
 
 struct Material {
-	GLfloat specular{1.f};
-	glm::vec3 diffuse{1.f, 1.f, 1.f};
+	glm::vec3 specular{1.f};
+	glm::vec3 tint{1.f};
+	float shininess{32.f};
 	GLuint diffuse_texture{0};
 	GLuint specular_texture{0};
 	GLuint normal_texture{0};
