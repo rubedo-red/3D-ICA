@@ -40,6 +40,8 @@ struct SubmeshInfo {
 	glm::mat4 transform{glm::mat4(1.f)};
 };
 
+struct MeshInstance;
+
 class Mesh {
 public:
 	Mesh(const std::vector<VertexData>& verts, const std::vector<GLuint>& indices, const std::vector<SubmeshInfo>& sms);
@@ -48,10 +50,11 @@ public:
 
 	// public since they need to be accessed by the renderer, shouldn't be modified directly unless you really know what you're doing
 	GLuint VAO{0};
-	Transform transform;
 
 	std::vector<SubmeshInfo> submeshes;
 
+	MeshInstance instance();
+	
 private:
 	GLuint VBO{0};
 	GLuint EBO{0};
@@ -61,4 +64,9 @@ private:
 		const VertexData *verts, const size_t num_verts, 
 		const GLuint *indices, const size_t num_indices
 	);
+};
+
+struct MeshInstance {
+	Mesh* mesh=nullptr;
+	Transform transform;
 };

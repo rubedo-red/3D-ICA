@@ -73,6 +73,8 @@ Mesh model_to_mesh(const std::string& model) {
 			NULL, NULL, NULL, NULL, NULL // we don't care about these ( for now )
 		)) {
 			diffuse_texture = texture_from_ai(scene, diffuse_texture_path.C_Str(), parent_path, true);
+		} else {
+			std::cout << "no diffuse" << std::endl;
 		}
 		if (AI_SUCCESS == asset_material.GetTexture(
 			aiTextureType_SPECULAR, 
@@ -88,6 +90,7 @@ Mesh model_to_mesh(const std::string& model) {
 			&normal_texture_path,
 			NULL, NULL, NULL, NULL, NULL
 		)) {
+			std::cout << "has normals" << std::endl;
 			normal_texture = texture_from_ai(scene, normal_texture_path.C_Str(), parent_path, false);
 		}
 
@@ -144,6 +147,7 @@ GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path,
 	GLuint* data{nullptr};
 	int width, height, channels;
 	if (const aiTexture* embedded = scene->GetEmbeddedTexture(texture_path.c_str())) {
+		std::cout << "loading embedded texture" << std::endl;
 		// if height is 0, embedded texture needs to be decoded
 		if (embedded->mHeight == 0) 
 			data = (GLuint*)stbi_load_from_memory((GLubyte*)embedded->pcData, embedded->mWidth, &width, &height, &channels, 4);
@@ -153,7 +157,11 @@ GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path,
 			height = embedded->mHeight;
 		}
 	} else {
-		if (!std::filesystem::exists(parent_path/texture_path)) return 0;
+		std::cout << "trying to load " << (parent_path/texture_path).c_str() << std::endl;
+		if (!std::filesystem::exists(parent_path/texture_path)) {
+			std::cout << "couldnt find texture: " << (parent_path/texture_path).c_str() << std::endl;
+			return 0;
+		}
 		data = (GLuint*)stbi_load((parent_path/texture_path).c_str(), &width, &height, &channels, 4);
 	}
 	if (data == nullptr) {

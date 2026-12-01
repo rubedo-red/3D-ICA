@@ -21,45 +21,42 @@ int main()
 	if (!window)
 		return -1;
 	glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
+
+	Renderer renderer = Renderer();
+
+	Mesh sponza_mesh = model_to_mesh("Data/Models/Sponza/glTF/Sponza.gltf");
+
+	Mesh terrain_mesh = create_terrain_mesh("Data/Heightmaps/perlin.png", "Data/Textures/grass11.bmp" , 200, 200, 0.5f, 16.f, 0.03f);
 	
-	Mesh m = model_to_mesh("Data/Models/Mummy/mummy.x");
-	m.transform.translate = {-0.4f, -0.5f, -5.f};
-	m.transform.yaw = 3.14159256f*1.5f;
-	m.transform.scale = {0.4f, 0.4f, 0.4f};
+	Scene scene;
 
-	Mesh m2 = model_to_mesh("Data/Models/Jeep/jeep.obj");
-	m2.transform.translate = {0.f, -0.5f, -5.f};
-	m2.transform.scale = {0.004f, 0.004f, 0.004f};
+	scene.lights.ambient = {0.3f, 0.3f, 0.3f};
+	scene.lights.directional.direction = {1.f, -1.f, -0.5f};
 
-	Mesh m4 = model_to_mesh("Data/Models/Test/Crate-01.obj");
-	m4.transform.translate = {-2.5f, 0.5f, -4.f};
-
-	Mesh m3 = model_to_mesh("Data/Models/Jeep/jeep.obj");
-	m3.transform.translate = {2.5f, 0.2f, -5.f};
-	m3.transform.pitch = 3.14159256f*-1.2f;
-	m3.transform.roll = 3.14159256f*0.5f;
-	m3.transform.yaw = 3.14159256f*0.5f;
-	m3.transform.scale = {0.004f, 0.004f, 0.004f};
-
-	Mesh terrain = create_terrain_mesh("Data/Heightmaps/perlin.png", "Data/Textures/grass11.bmp" , 200, 200, 0.5f, 16.f, 0.03f);
-	terrain.transform.translate = {0.f, -12.f, -4.5};
-
-	Transform cube;
-	cube.translate = {0.f, 1.f, -8.f};
-	cube.scale = {0.5f, 1.0f, 0.5f};
-
-	Skybox skybox(
+	Skybox skybox{
 		"Data/Models/Sky/Clouds/SkyBox_Right.tga",
 		"Data/Models/Sky/Clouds/SkyBox_Left.tga",
 		"Data/Models/Sky/Clouds/SkyBox_Top.tga",
 		"Data/Models/Sky/Clouds/SkyBox_Bottom.tga",
 		"Data/Models/Sky/Clouds/SkyBox_Back.tga",
 		"Data/Models/Sky/Clouds/SkyBox_Front.tga"
-	);
+	};
+	scene.skybox = std::move(skybox);
 
 	FreeCamera camera;
+	camera.camera.position = {0.f, 2.f, 4.f};
 
-	Renderer renderer = Renderer();
+	MeshInstance cube = renderer.cube_primitive.instance();
+	cube.transform.translate = {0.f, 0.f, -3.f};
+	scene.mesh_instances.push_back(cube);
+
+	MeshInstance sponza = sponza_mesh.instance();
+	sponza.transform.yaw = 1.57079632679f;
+	scene.mesh_instances.push_back(sponza);
+
+	MeshInstance terrain = terrain_mesh.instance();
+	terrain.transform.translate = { 0.f, -11.f, 0.f };
+	scene.mesh_instances.push_back(terrain);
 
 	double prev_time = glfwGetTime();
 	while (!glfwWindowShouldClose(window))
@@ -100,32 +97,22 @@ int main()
 		}
 		const glm::mat4 view_matrix = camera.camera.calculate_view_matrix();
 	
-		cube.yaw += dt * 0.7f;
-		cube.pitch += dt * 0.2f;
-
-		m4.transform.yaw += dt * -1.f;
-
 		renderer.set_wireframe(is_wireframe);
 		renderer.set_lighting_enable(lighting_enabled);
 
 		renderer.clear();
 	
-		renderer.render_skybox(skybox, view_matrix);
-		renderer.render_mesh(m, view_matrix);
-		renderer.render_mesh(m2, view_matrix);
-		renderer.render_mesh(m3, view_matrix);
-		renderer.render_mesh(m4, view_matrix);
-		renderer.render_mesh(terrain, view_matrix);
-
-		renderer.render_cube(cube, view_matrix);
+		renderer.render_scene(scene, view_matrix);
 
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
 		DefineGUI();
 
+		glDisable(GL_FRAMEBUFFER_SRGB);
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+		glEnable(GL_FRAMEBUFFER_SRGB);
 		glfwSwapBuffers(window);
 		glfwPollEvents();
 	}

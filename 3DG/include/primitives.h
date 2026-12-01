@@ -3,6 +3,7 @@
 #include "mesh.h"
 
 inline GLuint default_texture{0};
+inline GLuint default_normal_map{0};
 
 void create_default_texture();
 

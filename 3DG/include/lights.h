@@ -19,9 +19,3 @@ struct SpotLight {
 	glm::vec3 direction{glm::vec3(0.f, -1.f, 0.f)};
 };
 
-struct SceneLights {
-	DirectionalLight directional;
-	PointLight[MAX_LIGHTS] points;
-	SpotLight[MAX_LIGHTS] spots;
-	glm::vec3 ambient{glm::vec3(0.f, 0.f, 0.f)};
-};

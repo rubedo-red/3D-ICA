@@ -1,10 +1,6 @@
 #pragma once
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
-#include "Keith_Helpers.h"
 #include "primitives.h"
-#include "skybox.h"
+#include "scene.h"
 
 struct MeshShaderUniformLocations {
 	GLuint material_tint{0};
@@ -31,15 +27,16 @@ public:
 	~Renderer();
 
 	void clear();
-	void render_mesh(const Mesh& mesh, const glm::mat4& view_matrix);
+	void render_mesh(const MeshInstance& mesh_instance, const glm::mat4& view_matrix);
 	void render_skybox(const Skybox& skybox, const glm::mat4& view_matrix);
-	void render_cube(const Transform& transform, const glm::mat4& view_matrix);
+	void render_scene(const Scene& scene, const glm::mat4& view_matrix);
 	void set_projection(float fov_y, float aspect, float near_dist, float far_dist);
 	void set_wireframe(bool enable);
 	void set_lighting_enable(bool enable);
 
 	glm::mat4 projection_matrix{glm::mat4{1.f}};
 
+	Mesh cube_primitive;
 private:
 	
 	MeshShaderUniformLocations mesh_uniforms;
@@ -52,7 +49,6 @@ private:
 	GLuint skybox_vbo{0};
 	GLuint skybox_ebo{0};
 
-	Mesh cube_primitive;
 
 	void set_default_flags();
 	void create_mesh_shader();

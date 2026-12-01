@@ -39,6 +39,7 @@ vec3 calculate_lighting(void) {
 	float specular_strength = pow(max(dot(view_direction, R), 0), material.shininess);
 	vec3 specular = specular_strength * material.specular * vec3(texture(material.specular_map, uv));
 
+	vec3 NMap = (vec3(texture(material.normal_map, uv))*2.f)-1.f;
 
 	return directional_light.color * (diffuse + specular);
 }

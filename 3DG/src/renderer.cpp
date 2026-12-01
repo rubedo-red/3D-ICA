@@ -121,17 +121,27 @@ void Renderer::clear() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
-void Renderer::render_mesh(const Mesh& mesh, const glm::mat4& view_matrix) {
-	glUseProgram(mesh_shader);
-	glBindVertexArray(mesh.VAO);
+void Renderer::render_scene(const Scene& scene, const glm::mat4& view_matrix) {
+	render_skybox(scene.skybox, view_matrix);
 
-	glUniform3f(mesh_uniforms.directional_light_direction, 0.f, -1.f, 0.f);
-	glUniform3f(mesh_uniforms.directional_light_color, 1.f, 1.f, 1.f);
-	glUniform3f(mesh_uniforms.ambient_light, 0.20f, 0.20f, 0.2125f);
+	glUseProgram(mesh_shader);
+	glUniform3fv(mesh_uniforms.directional_light_direction, 1, glm::value_ptr(scene.lights.directional.direction));
+	glUniform3fv(mesh_uniforms.directional_light_color, 1, glm::value_ptr(scene.lights.directional.color));
+	glUniform3fv(mesh_uniforms.ambient_light, 1, glm::value_ptr(scene.lights.ambient));
+
+	for (auto& mesh: scene.mesh_instances) {
+		render_mesh(mesh, view_matrix);
+	}
+}
+
+void Renderer::render_mesh(const MeshInstance& mesh_instance, const glm::mat4& view_matrix) {
+	glUseProgram(mesh_shader);
+	glBindVertexArray(mesh_instance.mesh->VAO);
+
 	glUniform3f(mesh_uniforms.view_direction, -view_matrix[0][2], -view_matrix[1][2], -view_matrix[2][2]);
 	glUniformMatrix4fv(mesh_uniforms.view_transform, 1, GL_FALSE, glm::value_ptr(projection_matrix*view_matrix));
 
-	for (auto& submesh : mesh.submeshes) {
+	for (auto& submesh : mesh_instance.mesh->submeshes) {
 		glActiveTexture(GL_TEXTURE0);
 		if (submesh.material.diffuse_texture != 0)
 			glBindTexture(GL_TEXTURE_2D, submesh.material.diffuse_texture);
@@ -143,7 +153,10 @@ void Renderer::render_mesh(const Mesh& mesh, const glm::mat4& view_matrix) {
 		else 
 			glBindTexture(GL_TEXTURE_2D, default_texture);
 		glActiveTexture(GL_TEXTURE2);
-		glBindTexture(GL_TEXTURE_2D, submesh.material.normal_texture);
+		if (submesh.material.normal_texture != 0)
+			glBindTexture(GL_TEXTURE_2D, submesh.material.normal_texture);
+		else
+			glBindTexture(GL_TEXTURE_2D, default_normal_map);
 		glActiveTexture(GL_TEXTURE0);
 
 		glUniform1i(mesh_uniforms.material_diffuse_map, 0);
@@ -154,7 +167,7 @@ void Renderer::render_mesh(const Mesh& mesh, const glm::mat4& view_matrix) {
 		glUniform3fv(mesh_uniforms.material_specular, 1, glm::value_ptr(submesh.material.specular));
 		glUniform1f(mesh_uniforms.material_shininess, submesh.material.shininess);
 
-		glm::mat4 trans = mesh.transform.matrix() * submesh.transform;
+		glm::mat4 trans = mesh_instance.transform.matrix() * submesh.transform;
 		glUniformMatrix4fv(mesh_uniforms.mesh_transform, 1, GL_FALSE, glm::value_ptr(trans));
 		glDrawElements(GL_TRIANGLES, submesh.element_count, GL_UNSIGNED_INT, (void*)(submesh.start_index*sizeof(GLuint)));
 	}
@@ -188,9 +201,4 @@ Renderer::~Renderer() {
 	glDeleteBuffers(1, &skybox_vbo);
 	glDeleteBuffers(1, &skybox_ebo);
 	glDeleteVertexArrays(1, &skybox_vao);
-}
-
-void Renderer::render_cube(const Transform& transform, const glm::mat4& view_matrix) {
-	cube_primitive.transform = transform;
-	render_mesh(cube_primitive, view_matrix);
 }

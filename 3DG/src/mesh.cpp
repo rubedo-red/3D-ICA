@@ -20,6 +20,12 @@ Mesh::~Mesh() {
 	glDeleteTextures(static_cast<GLsizei>(textures.size()), textures.data());
 }
 
+MeshInstance Mesh::instance() {
+	return {
+		.mesh = this,
+	};
+}
+
 void Mesh::create_buffers(
 	const VertexData *verts, const size_t num_verts, 
 	const GLuint *indices, const size_t num_indices

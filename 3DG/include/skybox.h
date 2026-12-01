@@ -27,6 +27,7 @@ static constexpr GLuint skybox_indices[] = {
 
 class Skybox {
 public:
+	Skybox() = default;
 	Skybox(const std::string& right, const std::string& left, const std::string& top, const std::string& bottom, const std::string& back, const std::string& front);
 	~Skybox();
 
