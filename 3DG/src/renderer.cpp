@@ -25,6 +25,7 @@ MeshShaderUniformLocations::MeshShaderUniformLocations(GLuint mesh_shader) {
 	directional_light_direction = glGetUniformLocation(mesh_shader, "directional_light.direction");
 	directional_light_color = glGetUniformLocation(mesh_shader, "directional_light.color");
 	view_direction = glGetUniformLocation(mesh_shader, "view_direction");
+	view_position = glGetUniformLocation(mesh_shader, "view_position");
 	ambient_light = glGetUniformLocation(mesh_shader, "ambient_light");
 	lighting_enabled = glGetUniformLocation(mesh_shader, "lighting_enabled");
 	mesh_transform = glGetUniformLocation(mesh_shader, "mesh_transform");
@@ -139,6 +140,7 @@ void Renderer::render_mesh(const MeshInstance& mesh_instance, const glm::mat4& v
 	glBindVertexArray(mesh_instance.mesh->VAO);
 
 	glUniform3f(mesh_uniforms.view_direction, -view_matrix[0][2], -view_matrix[1][2], -view_matrix[2][2]);
+	glUniform3f(mesh_uniforms.view_position, view_matrix[3][0], view_matrix[3][1], view_matrix[3][2]);
 	glUniformMatrix4fv(mesh_uniforms.view_transform, 1, GL_FALSE, glm::value_ptr(projection_matrix*view_matrix));
 
 	for (auto& submesh : mesh_instance.mesh->submeshes) {

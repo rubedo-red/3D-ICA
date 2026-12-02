@@ -32,6 +32,7 @@ int main()
 
 	scene.lights.ambient = {0.3f, 0.3f, 0.3f};
 	scene.lights.directional.direction = {1.f, -1.f, -0.5f};
+	scene.lights.directional.color = {0.8f, 0.8f, 0.9f};
 
 	Skybox skybox{
 		"Data/Models/Sky/Clouds/SkyBox_Right.tga",
@@ -47,7 +48,7 @@ int main()
 	camera.camera.position = {0.f, 2.f, 4.f};
 
 	MeshInstance cube = renderer.cube_primitive.instance();
-	cube.transform.translate = {0.f, 0.f, -3.f};
+	cube.transform.translate = {-0.25f, 1.5f, -3.f};
 	scene.mesh_instances.push_back(cube);
 
 	MeshInstance sponza = sponza_mesh.instance();

@@ -12,6 +12,7 @@ struct MeshShaderUniformLocations {
 	GLuint directional_light_direction{0};
 	GLuint directional_light_color{0};
 	GLuint view_direction{0};
+	GLuint view_position{0};
 	GLuint ambient_light{0};
 	GLuint lighting_enabled{0};
 	GLuint mesh_transform{0};
