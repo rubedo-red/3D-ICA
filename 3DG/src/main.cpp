@@ -5,7 +5,6 @@
 
 #include <algorithm>
 
-GLFWwindow* CreateGLFWWindow(int width, int height, const std::string& title);
 void DefineGUI();
 void resize_window(GLFWwindow* window, int width, int height);
 
@@ -17,14 +16,14 @@ bool lighting_enabled{true};
 
 int main()
 {
-	GLFWwindow* window{ CreateGLFWWindow(960, 960, "3DG") };
+	GLFWwindow* window{ KeithHelpers::CreateGLFWWindow(960, 960, "3DG") };
 	if (!window)
 		return -1;
 	glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
 
 	Renderer renderer = Renderer();
 
-	Mesh sponza_mesh = model_to_mesh("Data/Models/Sponza/glTF/Sponza.gltf");
+	Mesh koishi_mesh = model_to_mesh("Data/Models/Test/koishi.glb");
 
 	Mesh terrain_mesh = create_terrain_mesh("Data/Heightmaps/perlin.png", "Data/Textures/grass11.bmp" , 200, 200, 0.5f, 16.f, 0.03f);
 	
@@ -51,13 +50,13 @@ int main()
 	cube.transform.translate = {-0.25f, 1.5f, -3.f};
 	scene.mesh_instances.push_back(cube);
 
-	MeshInstance sponza = sponza_mesh.instance();
-	sponza.transform.yaw = 1.57079632679f;
-	scene.mesh_instances.push_back(sponza);
-
 	MeshInstance terrain = terrain_mesh.instance();
-	terrain.transform.translate = { 0.f, -11.f, 0.f };
+	terrain.transform.translate = { 0.f, -10.f, 0.f };
 	scene.mesh_instances.push_back(terrain);
+
+	MeshInstance koishi = koishi_mesh.instance();
+	koishi.transform.translate = { -2.f, 1.f, -2.f };
+	scene.mesh_instances.push_back(koishi);
 
 	double prev_time = glfwGetTime();
 	while (!glfwWindowShouldClose(window))
@@ -122,67 +121,6 @@ int main()
 	glfwTerminate();
 
 	return 0;
-}
-
-GLFWwindow* CreateGLFWWindow(int width, int height, const std::string& title)
-{
-	if (!glfwInit())
-	{
-		std::cout << "Failed to initialise GLFW" << std::endl;
-		return nullptr;
-	}
-
-	std::cout << "GLFW initialised" << std::endl;
-
-	glfwWindowHint(GLFW_RED_BITS, 8);
-	glfwWindowHint(GLFW_GREEN_BITS, 8);
-	glfwWindowHint(GLFW_BLUE_BITS, 8);
-	glfwWindowHint(GLFW_ALPHA_BITS, 0);
-	glfwWindowHint(GLFW_DEPTH_BITS, 24);
-	glfwWindowHint(GLFW_STENCIL_BITS, 8);
-	glfwWindowHint(GLFW_SAMPLES, 4); // 4x antialiasing
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4); 
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);	
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE); 
-
-#ifdef _DEBUG
-	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
-#endif
-
-	GLFWwindow* window{ glfwCreateWindow(width, height, title.c_str(), NULL, NULL) };
-	if (!window)
-	{
-		std::cout << "Failed to create window" << std::endl;
-		glfwTerminate();
-		return nullptr;
-	}
-
-	glfwMakeContextCurrent(window);
-	glewExperimental = true; 
-	std::cout << "GLFW window initialised" << std::endl;
-
-	glfwSetWindowSizeCallback(window, &resize_window);
-
-	GLenum err{ glewInit() };
-	if (GLEW_OK != err)
-	{
-		auto errs = glewGetErrorString(err);
-		std::cout << "Failed to initialise GLEW, Error: " << errs << std::endl;
-		return nullptr;
-	}
-
-	std::cout << "GLEW initialised" << std::endl;
-	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
-	ImGuiIO& io = ImGui::GetIO(); (void)io;
-	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-
-	ImGui::StyleColorsDark();
-	ImGui_ImplGlfw_InitForOpenGL(window, true);
-	ImGui_ImplOpenGL3_Init("#version 460");
-
-	std::cout << "IMGUI initialised" << std::endl;
-	return window;
 }
 
 void DefineGUI()

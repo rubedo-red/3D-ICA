@@ -1,6 +1,6 @@
 CXX = g++                                                                                                             
 
-CXXFLAGS = -Iinclude -IExternal -Ibuild -Wall -Wextra -MMD -MP $(shell pkg-config --cflags glfw3)
+CXXFLAGS = -std=c++23 -Iinclude -IExternal -Ibuild -Wall -Wextra -MMD -MP $(shell pkg-config --cflags glfw3)
 LIBS = $(shell pkg-config --libs glfw3) -lGL -lGLEW -lglm -lassimp -limgui
 
 SRC = $(wildcard src/*.cpp)

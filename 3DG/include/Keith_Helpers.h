@@ -1,4 +1,5 @@
 #pragma once
+#include "logging.h"
 
 /*
 	Keith Helpers
@@ -50,6 +51,7 @@ GLEW: http://glew.sourceforge.net/ - The OpenGL Extension Wrangler Library.
 namespace KeithHelpers
 {
 
+	GLFWwindow* CreateGLFWWindow(int width, int height, const std::string& title);
 	// Loads a whole file into a string e.g. for shader use
 	std::string stringFromFile(const std::string& filepath);
 

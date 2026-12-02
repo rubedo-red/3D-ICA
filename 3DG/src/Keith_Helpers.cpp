@@ -81,11 +81,11 @@ namespace KeithHelpers
 	{
 		if (!glfwInit())
 		{
-			std::cout << "Failed to initialise GLFW" << std::endl;
+			log_message(LogLevel::error, "Failed to initialise GLFW");
 			return nullptr;
 		}
 
-		std::cout << "GLFW initialised" << std::endl;
+		log_message(LogLevel::info, "GLFW initialised");
 
 		glfwWindowHint(GLFW_RED_BITS, 8);
 		glfwWindowHint(GLFW_GREEN_BITS, 8);
@@ -110,7 +110,7 @@ namespace KeithHelpers
 		GLFWwindow* window{ glfwCreateWindow(width, height, title.c_str(), NULL, NULL) };
 		if (!window)
 		{
-			std::cout << "Failed to create window" << std::endl;
+			log_message(LogLevel::error, "Failed to create window");
 			glfwTerminate();
 			return nullptr;
 		}
@@ -118,15 +118,13 @@ namespace KeithHelpers
 		glfwMakeContextCurrent(window);
 		glewExperimental = true; // Needed in core profile
 
-		std::cout << "GLFW window initialised" << std::endl;
+		log_message(LogLevel::info, "GLFW window initialised");
 
 		GLenum err{ glewInit() };
 		if (GLEW_OK != err)
 		{
 			auto errs = glewGetErrorString(err);
-
-			std::cout << "Failed to initialise GLEW. Error" << errs << std::endl;
-
+			log_message(LogLevel::error, std::format("Failed to initialise GLEW, {}", reinterpret_cast<const char*>(errs)));
 			return nullptr;
 		}
 
@@ -144,7 +142,7 @@ namespace KeithHelpers
 		}
 #endif
 
-		std::cout << "GLEW initialised" << std::endl;
+		log_message(LogLevel::info, "GLEW initialised");
 
 		// The framebuffer size needs to be retrieved for glViewport.
 		int fbwidth, fbheight;
@@ -191,7 +189,7 @@ namespace KeithHelpers
 			const unsigned int buflen{ 1024 };
 			GLchar log[buflen] = "";
 			glGetShaderInfoLog(id, buflen, NULL, log);
-			std::cerr << log << std::endl;
+			log_message(LogLevel::error, log);
 
 			return false;
 		}
@@ -211,7 +209,7 @@ namespace KeithHelpers
 			const unsigned int buflen{ 1024 };
 			GLchar log[buflen] = "";
 			glGetShaderInfoLog(shaderProgram, buflen, NULL, log);
-			std::cerr << log << std::endl;
+			log_message(LogLevel::error, log);
 			return false;
 		}
 
@@ -227,13 +225,13 @@ namespace KeithHelpers
 		std::string vShaderString = stringFromFile(shaderFilename);
 		if (vShaderString.empty())
 		{
-			std::cout << "Could not load " << shaderFilename << std::endl;
+			log_message(LogLevel::error, std::format("Could not load: {}", shaderFilename));
 			return 0;
 		}
 
 		const char* asChar{ vShaderString.c_str() };
 
-		std::cout << "Compiling Shader" << shaderFilename << std::endl;
+		log_message(LogLevel::info, std::format("Compiling: {}", shaderFilename));
 
 		glShaderSource(shaderId, 1, (const GLchar**)&asChar, NULL);
 		glCompileShader(shaderId);
@@ -241,7 +239,7 @@ namespace KeithHelpers
 		if (!DidShaderCompileOK(shaderId))
 			return 0;
 
-		std::cout << "Compiled OK" << std::endl;
+		log_message(LogLevel::info, std::format("{} Compiled OK", shaderFilename));
 
 		return shaderId;
 	}

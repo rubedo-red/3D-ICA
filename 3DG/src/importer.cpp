@@ -27,7 +27,7 @@ Image::~Image() {
 }
 
 Mesh model_to_mesh(const std::string& model) {
-	std::cerr << "loading model: " << model << std::endl;
+	log_message(LogLevel::info, std::format("loading model: {}", model));
 	std::filesystem::path model_path(model);
 	if (!std::filesystem::exists(model)) {
 		// TODO: add code to return a builtin placeholder/error model
@@ -37,7 +37,7 @@ Mesh model_to_mesh(const std::string& model) {
 	Assimp::Importer importer;
 	const aiScene* scene = importer.ReadFile(model, aiProcess_Triangulate | aiProcess_JoinIdenticalVertices);
 	if (scene == nullptr) {
-		std::cout << "assimp error: " << importer.GetErrorString() << std::endl;
+		log_message(LogLevel::error, std::format("assimp error: {}", importer.GetErrorString()));
 	};
 
 	aiMatrix4x4 trans;
@@ -73,8 +73,6 @@ Mesh model_to_mesh(const std::string& model) {
 			NULL, NULL, NULL, NULL, NULL // we don't care about these ( for now )
 		)) {
 			diffuse_texture = texture_from_ai(scene, diffuse_texture_path.C_Str(), parent_path, true);
-		} else {
-			std::cout << "no diffuse" << std::endl;
 		}
 		if (AI_SUCCESS == asset_material.GetTexture(
 			aiTextureType_SPECULAR, 
@@ -90,7 +88,6 @@ Mesh model_to_mesh(const std::string& model) {
 			&normal_texture_path,
 			NULL, NULL, NULL, NULL, NULL
 		)) {
-			std::cout << "has normals" << std::endl;
 			normal_texture = texture_from_ai(scene, normal_texture_path.C_Str(), parent_path, false);
 		}
 
@@ -147,7 +144,7 @@ GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path,
 	GLuint* data{nullptr};
 	int width, height, channels;
 	if (const aiTexture* embedded = scene->GetEmbeddedTexture(texture_path.c_str())) {
-		std::cout << "loading embedded texture" << std::endl;
+		log_message(LogLevel::info, std::format("loading embedded texture: {}", embedded->mFilename.C_Str()));
 		// if height is 0, embedded texture needs to be decoded
 		if (embedded->mHeight == 0) 
 			data = (GLuint*)stbi_load_from_memory((GLubyte*)embedded->pcData, embedded->mWidth, &width, &height, &channels, 4);
@@ -157,9 +154,9 @@ GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path,
 			height = embedded->mHeight;
 		}
 	} else {
-		std::cout << "trying to load " << (parent_path/texture_path).c_str() << std::endl;
+		log_message(LogLevel::info, std::format("loading texture: {}", (parent_path/texture_path).c_str()));
 		if (!std::filesystem::exists(parent_path/texture_path)) {
-			std::cout << "couldnt find texture: " << (parent_path/texture_path).c_str() << std::endl;
+			log_message(LogLevel::error, "texture not found, falling back to default texture");
 			return 0;
 		}
 		data = (GLuint*)stbi_load((parent_path/texture_path).c_str(), &width, &height, &channels, 4);

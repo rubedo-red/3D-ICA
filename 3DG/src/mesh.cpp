@@ -23,6 +23,7 @@ Mesh::~Mesh() {
 MeshInstance Mesh::instance() {
 	return {
 		.mesh = this,
+		.transform = {}
 	};
 }
 

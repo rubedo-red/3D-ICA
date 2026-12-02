@@ -28,7 +28,7 @@ uniform Material material;
 
 uniform bool lighting_enabled = true;
 
-vec3 calculate_lighting(void) {
+vec3 blinn_phong(void) {
 	vec3 L = -normalize(directional_light.direction);
 	vec3 N = normalize(norm);
 	
@@ -49,7 +49,7 @@ vec3 calculate_lighting(void) {
 
 void main(void) {
 	if (lighting_enabled) {
-		fragment_colour = vec4(calculate_lighting(), 1.f);
+		fragment_colour = vec4(blinn_phong(), 1.f);
 	} else {
 		fragment_colour = vec4(material.tint, 1.f) * texture(material.diffuse_map, uv);
 	}
