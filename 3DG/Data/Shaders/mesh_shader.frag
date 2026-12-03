@@ -33,18 +33,19 @@ vec3 blinn_phong(void) {
 	vec3 N = normalize(norm);
 	
 	float diffuse_strength = max(dot(N, L), 0);
-	vec3 diffuse = (ambient_light + vec3(diffuse_strength)) * material.tint * vec3(texture(material.diffuse_map, uv));
+	vec3 base_color = material.tint * vec3(texture(material.diffuse_map, uv));
+	vec3 diffuse = diffuse_strength * directional_light.color;
 
 	vec3 R = reflect(L, N);
 	vec3 V = -normalize(world_pos - view_position);
 	vec3 H = normalize(L + V);
 
 	float specular_strength = pow(max(dot(N, H), 0), material.shininess);
-	vec3 specular = specular_strength * material.specular * vec3(texture(material.specular_map, uv));
+	vec3 specular = directional_light.color * specular_strength * material.specular * vec3(texture(material.specular_map, uv));
 
 	vec3 NMap = (vec3(texture(material.normal_map, uv))*2.f)-1.f;
 
-	return directional_light.color * (diffuse + specular);
+	return base_color * (ambient_light + diffuse) + specular;
 }
 
 void main(void) {

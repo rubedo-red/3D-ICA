@@ -10,6 +10,39 @@ Mesh::Mesh(const VertexData* verts, const GLsizei vert_count, const GLuint* indi
 	submeshes = sms;
 }
 
+Mesh::Mesh(Mesh&& other) {
+	VBO = other.VBO;
+	EBO = other.EBO;
+	VAO = other.VAO;
+	other.VBO = 0;
+	other.VAO = 0;
+	other.EBO = 0;
+}
+
+Mesh& Mesh::operator=(Mesh&& other) {
+	if (this == &other)
+		return *this;
+	glDeleteBuffers(1, &VBO);
+	glDeleteBuffers(1, &EBO);
+	glDeleteVertexArrays(1, &VAO);
+	VBO = other.VBO;
+	EBO = other.EBO;
+	VAO = other.VAO;
+	other.VBO = 0;
+	other.VAO = 0;
+	other.EBO = 0;
+	for (auto& sm: submeshes) {
+		glDeleteTextures(3, &sm.material.diffuse_texture);
+	}
+	submeshes = other.submeshes;
+	for (auto& sm: other.submeshes) {
+		sm.material.diffuse_texture = 0;
+		sm.material.specular_texture = 0;
+		sm.material.normal_texture = 0;
+	}
+	return *this;
+}
+
 Mesh::~Mesh() {
 	glDeleteBuffers(1, &VBO);
 	glDeleteBuffers(1, &EBO);
@@ -17,13 +50,11 @@ Mesh::~Mesh() {
 	for (auto& sm: submeshes) {
 		glDeleteTextures(3, &sm.material.diffuse_texture);
 	}
-	glDeleteTextures(static_cast<GLsizei>(textures.size()), textures.data());
 }
 
 MeshInstance Mesh::instance() {
 	return {
 		.mesh = this,
-		.transform = {}
 	};
 }
 

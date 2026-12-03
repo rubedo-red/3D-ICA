@@ -54,11 +54,18 @@ public:
 	std::vector<SubmeshInfo> submeshes;
 
 	MeshInstance instance();
+
+	// disallow copying as to not run into issues with lifetimes of openGL objects
+	Mesh(const Mesh& other) = delete;
+	Mesh& operator=(const Mesh& other) = delete;
+
+	// allow only explicit transference of resource ownership
+	Mesh(Mesh&& other);
+	Mesh& operator=(Mesh&& other);
 	
 private:
 	GLuint VBO{0};
 	GLuint EBO{0};
-	std::vector<GLuint> textures;
 
 	void create_buffers(
 		const VertexData *verts, const size_t num_verts, 
@@ -68,5 +75,5 @@ private:
 
 struct MeshInstance {
 	Mesh* mesh=nullptr;
-	Transform transform;
+	Transform transform=Transform{};
 };

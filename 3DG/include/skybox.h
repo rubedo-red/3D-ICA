@@ -30,7 +30,13 @@ public:
 	Skybox() = default;
 	Skybox(const std::string& right, const std::string& left, const std::string& top, const std::string& bottom, const std::string& back, const std::string& front);
 	~Skybox();
+	
+	// disallow copying as to not run into issues with lifetimes of openGL objects
+	Skybox(const Skybox& other) = delete;
+	Skybox& operator=(const Skybox& other) = delete;
+
+	Skybox(Skybox&& other);
+	Skybox& operator=(Skybox&& other);
 
 	GLuint texture{0};
-private:
 };

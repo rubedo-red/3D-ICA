@@ -13,8 +13,14 @@ struct SceneLights {
 	glm::vec3 ambient{glm::vec3(0.f, 0.f, 0.f)};
 };
 
-struct Scene {
+class Scene {
+public:
+	Scene() = default;
+	~Scene() = default; 
+
 	SceneLights lights; 
 	Skybox skybox;
 	std::vector<MeshInstance> mesh_instances;
+
+	size_t add_mesh_instance(Mesh& mesh, const Transform& transform);
 };

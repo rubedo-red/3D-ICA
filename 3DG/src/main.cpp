@@ -14,6 +14,15 @@ float aspect_ratio{1.f};
 bool is_wireframe{false};
 bool lighting_enabled{true};
 
+enum Demo {
+	DemoMain,
+	DemoSponza,
+	DemoLighting,
+	DemoCount
+};
+
+Scene scenes[static_cast<size_t>(DemoCount)]{};
+
 int main()
 {
 	GLFWwindow* window{ KeithHelpers::CreateGLFWWindow(960, 960, "3DG") };
@@ -23,17 +32,22 @@ int main()
 
 	Renderer renderer = Renderer();
 
-	Mesh koishi_mesh = model_to_mesh("Data/Models/Test/koishi.glb");
-
 	Mesh terrain_mesh = create_terrain_mesh("Data/Heightmaps/perlin.png", "Data/Textures/grass11.bmp" , 200, 200, 0.5f, 16.f, 0.03f);
+	Mesh sponza_mesh = model_to_mesh("Data/Models/Sponza/glTF/Sponza.gltf");
 	
-	Scene scene;
+	Demo current_scene = DemoMain;
 
-	scene.lights.ambient = {0.3f, 0.3f, 0.3f};
-	scene.lights.directional.direction = {1.f, -1.f, -0.5f};
-	scene.lights.directional.color = {0.8f, 0.8f, 0.9f};
+	scenes[DemoMain].lights.ambient = {0.05f, 0.06f, 0.07f};
+	scenes[DemoMain].lights.directional.direction = {1.f, -1.f, -0.5f};
+	scenes[DemoMain].lights.directional.color = {0.8f, 0.8f, 0.9f};
+	scenes[DemoSponza].lights.ambient = {0.1f, 0.1f, 0.1f};
+	scenes[DemoSponza].lights.directional.direction = {-0.7f, -1.f, 1.2f};
+	scenes[DemoSponza].lights.directional.color = {0.3f, 0.3f, 0.3f};
 
-	Skybox skybox{
+	scenes[DemoLighting].lights.ambient = {0.1f, 0.1f, 0.1f};
+	scenes[DemoLighting].lights.directional.color = {0.0f, 0.0f, 0.0f};
+
+	scenes[DemoMain].skybox = {
 		"Data/Models/Sky/Clouds/SkyBox_Right.tga",
 		"Data/Models/Sky/Clouds/SkyBox_Left.tga",
 		"Data/Models/Sky/Clouds/SkyBox_Top.tga",
@@ -41,23 +55,38 @@ int main()
 		"Data/Models/Sky/Clouds/SkyBox_Back.tga",
 		"Data/Models/Sky/Clouds/SkyBox_Front.tga"
 	};
-	scene.skybox = std::move(skybox);
+	scenes[DemoSponza].skybox = {
+		"Data/Models/Sky/Hills/skybox_right.JPG",
+		"Data/Models/Sky/Hills/skybox_left.JPG",
+		"Data/Models/Sky/Hills/skybox_top.JPG",
+		"Data/Models/Sky/Hills/skybox_bottom.JPG",
+		"Data/Models/Sky/Hills/skybox_back.JPG",
+		"Data/Models/Sky/Hills/skybox_front.JPG"
+	};
+
+	scenes[DemoMain].add_mesh_instance(
+		renderer.cube_primitive,
+		{.translate = {0.0f, 0.f, -6.f}}
+	);
+
+	scenes[DemoMain].add_mesh_instance(
+		terrain_mesh,
+		{.translate = {-0.f, -13.f, -8.f}}
+	);
+
+	scenes[DemoSponza].add_mesh_instance(
+		sponza_mesh,
+		{.translate = {-0.f, -2.f, 0.f}, .yaw = 1.570796f}
+	);
+
+	scenes[DemoLighting].add_mesh_instance(
+		renderer.cube_primitive,
+		{.translate = {-0.0f, 0.f, -4.f}}
+	);
 
 	FreeCamera camera;
-	camera.camera.position = {0.f, 2.f, 4.f};
 
-	MeshInstance cube = renderer.cube_primitive.instance();
-	cube.transform.translate = {-0.25f, 1.5f, -3.f};
-	scene.mesh_instances.push_back(cube);
-
-	MeshInstance terrain = terrain_mesh.instance();
-	terrain.transform.translate = { 0.f, -10.f, 0.f };
-	scene.mesh_instances.push_back(terrain);
-
-	MeshInstance koishi = koishi_mesh.instance();
-	koishi.transform.translate = { -2.f, 1.f, -2.f };
-	scene.mesh_instances.push_back(koishi);
-
+	bool changing_scene = false;
 	double prev_time = glfwGetTime();
 	while (!glfwWindowShouldClose(window))
 	{
@@ -91,6 +120,21 @@ int main()
 		if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
 			camera.move_up(true, dt);
 
+		if (!changing_scene) {
+			if (glfwGetKey(window, GLFW_KEY_EQUAL) == GLFW_PRESS) {
+				camera.camera = {};
+				changing_scene = true;
+				current_scene = static_cast<Demo>((current_scene + 1)%DemoCount);
+			}
+			else if (glfwGetKey(window, GLFW_KEY_MINUS) == GLFW_PRESS) {
+				camera.camera = {};
+				changing_scene = true;
+				if (current_scene == 0) current_scene = static_cast<Demo>(DemoCount - 1);
+				else current_scene = static_cast<Demo>(current_scene - 1);
+			}
+		}
+		changing_scene = (glfwGetKey(window, GLFW_KEY_MINUS) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_EQUAL) == GLFW_PRESS);
+
 		if (viewport_dirty) {
 			renderer.set_projection(glm::radians(50.f), aspect_ratio, 0.15f, 1000.f);
 			viewport_dirty = false;
@@ -102,7 +146,7 @@ int main()
 
 		renderer.clear();
 	
-		renderer.render_scene(scene, view_matrix);
+		renderer.render_scene(scenes[current_scene], view_matrix);
 
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
