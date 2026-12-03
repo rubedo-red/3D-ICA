@@ -5,6 +5,8 @@
 
 #include <algorithm>
 
+#define PI 3.1415926535897
+
 void DefineGUI();
 void resize_window(GLFWwindow* window, int width, int height);
 
@@ -14,17 +16,10 @@ float aspect_ratio{1.f};
 bool is_wireframe{false};
 bool lighting_enabled{true};
 
-enum Demo {
-	DemoMain,
-	DemoSponza,
-	DemoLighting,
-	DemoCount
-};
+enum Demo : size_t { DemoMain, DemoSponza, DemoLighting, DemoCubes, DemoCount };
+Scene scenes[DemoCount]{};
 
-Scene scenes[static_cast<size_t>(DemoCount)]{};
-
-int main()
-{
+int main() {
 	GLFWwindow* window{ KeithHelpers::CreateGLFWWindow(960, 960, "3DG") };
 	if (!window)
 		return -1;
@@ -33,6 +28,7 @@ int main()
 	Renderer renderer = Renderer();
 
 	Mesh terrain_mesh = create_terrain_mesh("Data/Heightmaps/perlin.png", "Data/Textures/grass11.bmp" , 200, 200, 0.5f, 16.f, 0.03f);
+	Mesh lighting_floor_mesh = create_terrain_mesh("Data/Heightmaps/perlin.png", "" , 50, 50, 0.5f, 1.f, 0.5f);
 	Mesh sponza_mesh = model_to_mesh("Data/Models/Sponza/glTF/Sponza.gltf");
 	
 	Demo current_scene = DemoMain;
@@ -44,8 +40,10 @@ int main()
 	scenes[DemoSponza].lights.directional.direction = {-0.7f, -1.f, 1.2f};
 	scenes[DemoSponza].lights.directional.color = {0.3f, 0.3f, 0.3f};
 
-	scenes[DemoLighting].lights.ambient = {0.1f, 0.1f, 0.1f};
-	scenes[DemoLighting].lights.directional.color = {0.0f, 0.0f, 0.0f};
+	scenes[DemoCubes].lights.ambient = {0.2f, 0.2f, 0.2f};
+	scenes[DemoCubes].lights.directional.direction = {1.f, -1.f, 0.f};
+	scenes[DemoCubes].lights.directional.color = {0.8f, 0.8f, 0.8f};
+
 
 	scenes[DemoMain].skybox = {
 		"Data/Models/Sky/Clouds/SkyBox_Right.tga",
@@ -55,6 +53,7 @@ int main()
 		"Data/Models/Sky/Clouds/SkyBox_Back.tga",
 		"Data/Models/Sky/Clouds/SkyBox_Front.tga"
 	};
+
 	scenes[DemoSponza].skybox = {
 		"Data/Models/Sky/Hills/skybox_right.JPG",
 		"Data/Models/Sky/Hills/skybox_left.JPG",
@@ -64,33 +63,66 @@ int main()
 		"Data/Models/Sky/Hills/skybox_front.JPG"
 	};
 
-	scenes[DemoMain].add_mesh_instance(
+	size_t cube = scenes[DemoCubes].add_mesh_instance(
 		renderer.cube_primitive,
-		{.translate = {0.0f, 0.f, -6.f}}
+		{.translate = {-2.f, 0.f, -8.f}}
+	);
+	size_t cube2 = scenes[DemoCubes].add_mesh_instance(
+		renderer.cube_primitive,
+		{.translate = {0.0f, 0.f, -8.f}}
+	);
+	size_t cube3 = scenes[DemoCubes].add_mesh_instance(
+		renderer.cube_primitive,
+		{.translate = {2.f, 0.f, -8.f}}
 	);
 
 	scenes[DemoMain].add_mesh_instance(
 		terrain_mesh,
-		{.translate = {-0.f, -13.f, -8.f}}
+		{.translate = {0.f, -13.f, -8.f}}
 	);
 
 	scenes[DemoSponza].add_mesh_instance(
 		sponza_mesh,
-		{.translate = {-0.f, -2.f, 0.f}, .yaw = 1.570796f}
+		{.translate = {0.f, -2.f, 0.f}, .yaw = -PI/2}
+	);
+
+	scenes[DemoLighting].lights.ambient = {0.f, 0.f, 0.f};
+	scenes[DemoLighting].lights.directional.color = {0.0f, 0.0f, 0.0f};
+	scenes[DemoLighting].lights.add_point_light({
+		.color = {2.f, 0.3f, 0.3f},
+		.position = {-2.f, 0.f, -3.f}
+	});
+	scenes[DemoLighting].lights.add_point_light({
+		.color = {0.3f, 0.3f, 2.0f},
+		.position = {2.f, 0.f, -5.f}
+	});
+	scenes[DemoLighting].add_mesh_instance(
+		renderer.cube_primitive,
+		{.translate = {0.0f, 0.f, -4.f}}
+	);
+	scenes[DemoLighting].add_mesh_instance(
+		renderer.cube_primitive,
+		{.translate = {-3.0f, 0.f, -4.f}}
+	);
+	scenes[DemoLighting].add_mesh_instance(
+		renderer.cube_primitive,
+		{.translate = {3.0f, 0.f, -4.f}}
 	);
 
 	scenes[DemoLighting].add_mesh_instance(
-		renderer.cube_primitive,
-		{.translate = {-0.0f, 0.f, -4.f}}
+		lighting_floor_mesh,
+		{.translate = {0.0f, -1.5f, -4.f}}
 	);
 
 	FreeCamera camera;
 
 	bool changing_scene = false;
 	double prev_time = glfwGetTime();
+	float elapsed_time = 0.f;
 	while (!glfwWindowShouldClose(window))
 	{
 		float dt = static_cast<float>(glfwGetTime() - prev_time);
+		elapsed_time += dt;
 		prev_time = glfwGetTime();
 		if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
 			glfwSetWindowShouldClose(window, GLFW_TRUE);
@@ -134,6 +166,17 @@ int main()
 			}
 		}
 		changing_scene = (glfwGetKey(window, GLFW_KEY_MINUS) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_EQUAL) == GLFW_PRESS);
+
+		scenes[DemoCubes].mesh_instances[cube].transform.translate.y = static_cast<float>(sin(elapsed_time*1.f));
+		scenes[DemoCubes].mesh_instances[cube].transform.translate.z = static_cast<float>(cos(elapsed_time*1.f))-8.f;
+		scenes[DemoCubes].mesh_instances[cube2].transform.yaw += dt;
+		scenes[DemoCubes].mesh_instances[cube2].transform.pitch += dt*0.3;
+		scenes[DemoCubes].mesh_instances[cube3].transform.scale.y = std::max(1.f+static_cast<float>(sin(elapsed_time*1.f)), 0.1f)/1.5f;
+		scenes[DemoCubes].mesh_instances[cube3].transform.scale.x = std::max(1.f+static_cast<float>(sin(elapsed_time*0.7f)), 0.1f)/1.5f;
+		scenes[DemoCubes].mesh_instances[cube3].transform.scale.z = std::max(1.f+static_cast<float>(sin(elapsed_time*0.4f)), 0.1f)/1.5f;
+
+		scenes[DemoLighting].lights.point_positions[0] = {sin(elapsed_time)*2.f, 0.f, -4.f + cos(elapsed_time)*2.f};
+		scenes[DemoLighting].lights.point_positions[1] = {sin(elapsed_time+PI)*2.f, 0.f, -4.f + cos(elapsed_time+PI)*2.f};
 
 		if (viewport_dirty) {
 			renderer.set_projection(glm::radians(50.f), aspect_ratio, 0.15f, 1000.f);

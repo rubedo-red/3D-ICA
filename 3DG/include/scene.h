@@ -6,11 +6,18 @@
 
 struct SceneLights {
 	DirectionalLight directional;
-	size_t num_point_lights = 0;
-	size_t num_spot_lights = 0;
-	PointLight points[MAX_LIGHTS] = {};
-	SpotLight spots[MAX_LIGHTS] = {};
+	GLuint num_point_lights = 0;
+	GLuint num_spot_lights = 0;
+	glm::vec3 point_positions[MAX_LIGHTS] = {};
+	glm::vec3 point_colors[MAX_LIGHTS] = {};
 	glm::vec3 ambient{glm::vec3(0.f, 0.f, 0.f)};
+
+	inline void add_point_light(PointLight point_light) {
+		if (num_point_lights == MAX_LIGHTS) return;
+		point_colors[num_point_lights] = point_light.color;
+		point_positions[num_point_lights] = point_light.position;
+		++num_point_lights;
+	}
 };
 
 class Scene {

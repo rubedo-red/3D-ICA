@@ -30,6 +30,9 @@ MeshShaderUniformLocations::MeshShaderUniformLocations(GLuint mesh_shader) {
 	lighting_enabled = glGetUniformLocation(mesh_shader, "lighting_enabled");
 	mesh_transform = glGetUniformLocation(mesh_shader, "mesh_transform");
 	view_transform = glGetUniformLocation(mesh_shader, "view_transform");
+	point_light_positions = glGetUniformLocation(mesh_shader, "point_light_positions");
+	point_light_colors = glGetUniformLocation(mesh_shader, "point_light_colors");
+	point_light_count = glGetUniformLocation(mesh_shader, "point_light_count");
 }
 
 void Renderer::set_wireframe(bool enable) {
@@ -126,6 +129,10 @@ void Renderer::render_scene(const Scene& scene, const glm::mat4& view_matrix) {
 	render_skybox(scene.skybox, view_matrix);
 
 	glUseProgram(mesh_shader);
+	glUniform1ui(mesh_uniforms.point_light_count, scene.lights.num_point_lights);
+	glUniform3fv(mesh_uniforms.point_light_positions, scene.lights.num_point_lights, glm::value_ptr(scene.lights.point_positions[0]));
+	glUniform3fv(mesh_uniforms.point_light_colors, scene.lights.num_point_lights, glm::value_ptr(scene.lights.point_colors[0]));
+
 	glUniform3fv(mesh_uniforms.directional_light_direction, 1, glm::value_ptr(scene.lights.directional.direction));
 	glUniform3fv(mesh_uniforms.directional_light_color, 1, glm::value_ptr(scene.lights.directional.color));
 	glUniform3fv(mesh_uniforms.ambient_light, 1, glm::value_ptr(scene.lights.ambient));
