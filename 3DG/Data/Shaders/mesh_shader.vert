@@ -3,8 +3,10 @@
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNorm;
 layout(location = 2) in vec2 aUV;
+layout(location = 3) in vec3 aTangent;
+layout(location = 4) in vec3 aBitangent;
 
-out vec3 norm;
+out mat3 TBN;
 out vec2 uv;
 out vec3 world_pos;
 
@@ -13,8 +15,8 @@ uniform mat4 view_transform = mat4(1.f);
 
 void main()
 {
-	world_pos = vec3(mesh_transform * vec4(aPos, 1.f));
+	world_pos	= vec3(mesh_transform * vec4(aPos, 1.f));
 	gl_Position = view_transform * mesh_transform * vec4(aPos, 1.f);
-	norm = normalize(vec3(mesh_transform * vec4(aNorm, 0.f)));
-	uv = aUV;
+	uv 			= aUV;
+	TBN 		= mat3(aTangent, aBitangent, aNorm);
 }

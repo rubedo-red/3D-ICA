@@ -35,7 +35,7 @@ Mesh model_to_mesh(const std::string& model) {
 	
 
 	Assimp::Importer importer;
-	const aiScene* scene = importer.ReadFile(model, aiProcess_Triangulate | aiProcess_JoinIdenticalVertices);
+	const aiScene* scene = importer.ReadFile(model, aiProcess_Triangulate | aiProcess_JoinIdenticalVertices | aiProcess_CalcTangentSpace);
 	if (scene == nullptr) {
 		log_message(LogLevel::error, std::format("assimp error: {}", importer.GetErrorString()));
 	};
@@ -117,6 +117,8 @@ Mesh model_to_mesh(const std::string& model) {
 		for (size_t v{0}; v < mesh.mNumVertices; v++) {
 			const auto& vert = mesh.mVertices[v];
 			const auto& norm = mesh.mNormals[v];
+			const auto& tangent = mesh.mTangents[v];
+			const auto& bitangent = mesh.mBitangents[v];
 			aiVector3D uv(0.f, 0.f, 0.f);
 			if (mesh.GetNumUVChannels() > 0) uv = mesh.mTextureCoords[0][v];
 			verts.push_back(VertexData{
@@ -128,6 +130,12 @@ Mesh model_to_mesh(const std::string& model) {
 				.nz = norm.z,
 				.u  = uv.x,
 				.v  = uv.y,
+				.tx = tangent.x,
+				.ty = tangent.y,
+				.tz = tangent.z,
+				.bx = bitangent.x,
+				.by = bitangent.y,
+				.bz = bitangent.z,
 			});
 		}
 		submeshes.push_back(mesh_info);

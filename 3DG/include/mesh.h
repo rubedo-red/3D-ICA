@@ -17,6 +17,12 @@ struct VertexData {
 	GLfloat nz{0.f};
 	GLfloat u{0.f};
 	GLfloat v{0.f};
+	GLfloat tx{0.f};
+	GLfloat ty{0.f};
+	GLfloat tz{0.f};
+	GLfloat bx{0.f};
+	GLfloat by{0.f};
+	GLfloat bz{0.f};
 
 	glm::vec3 position() {return glm::vec3(x, y, z);}
 	glm::vec3 normal() {return glm::vec3(nx, ny, nz);}

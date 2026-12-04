@@ -1,7 +1,7 @@
 #version 460 core
 
 layout(location = 0) out vec4 fragment_colour;
-in vec3 norm;
+in mat3 TBN;
 in vec2 uv;
 in vec3 world_pos;
 
@@ -43,19 +43,18 @@ struct PhongLight {
 
 PhongLight blinn_phong(vec3 light_direction, vec3 light_color) {
 	vec3 L = -normalize(light_direction);
-	vec3 N = normalize(norm);
+	vec3 N = normalize(TBN*(texture(material.normal_map, uv).rgb*2.f-1.f));
 	
 	float diffuse_strength = max(dot(N, L), 0);
 	vec3 diffuse = diffuse_strength * light_color;
 
 	vec3 R = reflect(L, N);
-	vec3 V = -normalize(world_pos - view_position);
+	vec3 V = normalize(view_position - world_pos);
 	vec3 H = normalize(L + V);
 
 	float specular_strength = pow(max(dot(N, H), 0), material.shininess);
 	vec3 specular = light_color * specular_strength * material.specular * vec3(texture(material.specular_map, uv));
 
-	vec3 NMap = (vec3(texture(material.normal_map, uv))*2.f)-1.f;
 
 	return PhongLight(diffuse, specular);
 }

@@ -49,7 +49,13 @@ Mesh create_terrain_mesh(std::string img_path, std::string texture_path, size_t 
 			0.f,
 			0.f,
 			static_cast<GLfloat>(i%verts_w)/static_cast<GLfloat>(verts_w)*(1.f/texture_scale),
-			static_cast<GLfloat>(i/verts_w)/static_cast<GLfloat>(verts_h)*(1.f/texture_scale)
+			static_cast<GLfloat>(i/verts_w)/static_cast<GLfloat>(verts_h)*(1.f/texture_scale),
+			0.f,
+			0.f,
+			0.f,
+			0.f,
+			0.f,
+			0.f
 		);
 	}
 

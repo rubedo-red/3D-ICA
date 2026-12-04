@@ -24,6 +24,7 @@ int main() {
 	if (!window)
 		return -1;
 	glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
+	glfwSetWindowSizeCallback(window, resize_window);
 
 	Renderer renderer = Renderer();
 
@@ -36,9 +37,25 @@ int main() {
 	scenes[DemoMain].lights.ambient = {0.05f, 0.06f, 0.07f};
 	scenes[DemoMain].lights.directional.direction = {1.f, -1.f, -0.5f};
 	scenes[DemoMain].lights.directional.color = {0.8f, 0.8f, 0.9f};
-	scenes[DemoSponza].lights.ambient = {0.1f, 0.1f, 0.1f};
+	scenes[DemoSponza].lights.ambient = {0.0f, 0.0f, 0.0f};
 	scenes[DemoSponza].lights.directional.direction = {-0.7f, -1.f, 1.2f};
-	scenes[DemoSponza].lights.directional.color = {0.3f, 0.3f, 0.3f};
+	scenes[DemoSponza].lights.directional.color = {0.2f, 0.2f, 0.2f};
+	scenes[DemoSponza].lights.add_point_light({
+		.color = {5.f, 5.0f, 15.0f},
+		.position = {0.0f, 0.f, -5.f}
+	});
+	scenes[DemoSponza].add_mesh_instance(
+		renderer.cube_primitive,
+		{.translate = {0.f, 0.f, -5.f}, .scale = {0.2f, 0.2f, 0.2f}}
+	);
+	scenes[DemoSponza].lights.add_point_light({
+		.color = {15.f, 5.0f, 5.0f},
+		.position = {0.0f, 0.f, 5.f}
+	});
+	scenes[DemoSponza].add_mesh_instance(
+		renderer.cube_primitive,
+		{.translate = {0.f, 0.f, 5.f}, .scale = {0.2f, 0.2f, 0.2f}}
+	);
 
 	scenes[DemoCubes].lights.ambient = {0.2f, 0.2f, 0.2f};
 	scenes[DemoCubes].lights.directional.direction = {1.f, -1.f, 0.f};
@@ -83,18 +100,19 @@ int main() {
 
 	scenes[DemoSponza].add_mesh_instance(
 		sponza_mesh,
-		{.translate = {0.f, -2.f, 0.f}, .yaw = -PI/2}
+		{.translate = {-0.25f, -2.f, 0.f}, .yaw = -PI/2}
 	);
 
 	scenes[DemoLighting].lights.ambient = {0.f, 0.f, 0.f};
 	scenes[DemoLighting].lights.directional.color = {0.0f, 0.0f, 0.0f};
 	scenes[DemoLighting].lights.add_point_light({
-		.color = {2.f, 0.3f, 0.3f},
-		.position = {-2.f, 0.f, -3.f}
+		.color = {5.f, 0.5f, 0.5f},
 	});
 	scenes[DemoLighting].lights.add_point_light({
-		.color = {0.3f, 0.3f, 2.0f},
-		.position = {2.f, 0.f, -5.f}
+		.color = {0.5f, 0.5f, 5.0f},
+	});
+	scenes[DemoLighting].lights.add_point_light({
+		.color = {0.5f, 5.0f, 0.5f},
 	});
 	scenes[DemoLighting].add_mesh_instance(
 		renderer.cube_primitive,
@@ -102,13 +120,12 @@ int main() {
 	);
 	scenes[DemoLighting].add_mesh_instance(
 		renderer.cube_primitive,
-		{.translate = {-3.0f, 0.f, -4.f}}
+		{.translate = {-4.0f, 0.f, -4.f}}
 	);
 	scenes[DemoLighting].add_mesh_instance(
 		renderer.cube_primitive,
-		{.translate = {3.0f, 0.f, -4.f}}
+		{.translate = {4.0f, 0.f, -4.f}}
 	);
-
 	scenes[DemoLighting].add_mesh_instance(
 		lighting_floor_mesh,
 		{.translate = {0.0f, -1.5f, -4.f}}
@@ -175,8 +192,9 @@ int main() {
 		scenes[DemoCubes].mesh_instances[cube3].transform.scale.x = std::max(1.f+static_cast<float>(sin(elapsed_time*0.7f)), 0.1f)/1.5f;
 		scenes[DemoCubes].mesh_instances[cube3].transform.scale.z = std::max(1.f+static_cast<float>(sin(elapsed_time*0.4f)), 0.1f)/1.5f;
 
-		scenes[DemoLighting].lights.point_positions[0] = {sin(elapsed_time)*2.f, 0.f, -4.f + cos(elapsed_time)*2.f};
-		scenes[DemoLighting].lights.point_positions[1] = {sin(elapsed_time+PI)*2.f, 0.f, -4.f + cos(elapsed_time+PI)*2.f};
+		scenes[DemoLighting].lights.point_positions[0] = {sin(elapsed_time)*3.f, 0.f, -4.f + cos(elapsed_time)*3.f};
+		scenes[DemoLighting].lights.point_positions[1] = {sin(elapsed_time+(PI*2.f/3.f))*3.f, 0.f, -4.f + cos(elapsed_time+(PI*2.f/3.f))*3.f};
+		scenes[DemoLighting].lights.point_positions[2] = {sin(elapsed_time+(PI*4.f/3.f))*3.f, 0.f, -4.f + cos(elapsed_time+(PI*4.f/3.f))*3.f};
 
 		if (viewport_dirty) {
 			renderer.set_projection(glm::radians(50.f), aspect_ratio, 0.15f, 1000.f);
