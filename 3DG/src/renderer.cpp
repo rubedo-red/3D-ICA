@@ -33,6 +33,7 @@ MeshShaderUniformLocations::MeshShaderUniformLocations(GLuint mesh_shader) {
 	point_light_positions = glGetUniformLocation(mesh_shader, "point_light_positions");
 	point_light_colors = glGetUniformLocation(mesh_shader, "point_light_colors");
 	point_light_count = glGetUniformLocation(mesh_shader, "point_light_count");
+	use_normal_map = glGetUniformLocation(mesh_shader, "use_normal_map");
 }
 
 void Renderer::set_wireframe(bool enable) {
@@ -166,6 +167,7 @@ void Renderer::render_mesh(const MeshInstance& mesh_instance, const glm::mat4& v
 			glBindTexture(GL_TEXTURE_2D, submesh.material.normal_texture);
 		else
 			glBindTexture(GL_TEXTURE_2D, default_normal_map);
+		glUniform1i(mesh_uniforms.use_normal_map, (submesh.material.normal_texture != 0));
 		glActiveTexture(GL_TEXTURE0);
 
 		glUniform1i(mesh_uniforms.material_diffuse_map, 0);

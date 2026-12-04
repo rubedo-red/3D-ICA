@@ -18,5 +18,9 @@ void main()
 	world_pos	= vec3(mesh_transform * vec4(aPos, 1.f));
 	gl_Position = view_transform * mesh_transform * vec4(aPos, 1.f);
 	uv 			= aUV;
-	TBN 		= mat3(aTangent, aBitangent, aNorm);
+
+	vec3 N = normalize(mat3(transpose(inverse(mesh_transform))) * aNorm);
+	vec3 T = normalize(mat3(mesh_transform) * aTangent);
+	vec3 B = normalize(mat3(mesh_transform) * aBitangent);
+	TBN    = mat3(T, B, N);
 }

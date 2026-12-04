@@ -35,6 +35,7 @@ uniform DirectionalLight directional_light;
 uniform Material material;
 
 uniform bool lighting_enabled = true;
+uniform bool use_normal_map = true;
 
 struct PhongLight {
 	vec3 diffuse;
@@ -42,19 +43,20 @@ struct PhongLight {
 };
 
 PhongLight blinn_phong(vec3 light_direction, vec3 light_color) {
-	vec3 L = -normalize(light_direction);
-	vec3 N = normalize(TBN*(texture(material.normal_map, uv).rgb*2.f-1.f));
+	vec3 L = normalize(light_direction);
+	vec3 N;
+	if (use_normal_map)
+		N = normalize(TBN*(texture(material.normal_map, uv).rgb*2.f-1.f));
+	else
+		N = normalize(TBN[2]);
+	vec3 V = normalize(view_position - world_pos);
+	vec3 H = normalize(L + V);
 	
 	float diffuse_strength = max(dot(N, L), 0);
 	vec3 diffuse = diffuse_strength * light_color;
 
-	vec3 R = reflect(L, N);
-	vec3 V = normalize(view_position - world_pos);
-	vec3 H = normalize(L + V);
-
 	float specular_strength = pow(max(dot(N, H), 0), material.shininess);
 	vec3 specular = light_color * specular_strength * material.specular * vec3(texture(material.specular_map, uv));
-
 
 	return PhongLight(diffuse, specular);
 }
@@ -68,10 +70,10 @@ void main(void) {
 		PhongLight lighting = PhongLight(vec3(0.f), vec3(0.f));
 		vec3 base_color = material.tint * vec3(texture(material.diffuse_map, uv));
 
-		lighting = add_phong_light(lighting, blinn_phong(directional_light.direction, directional_light.color));
+		lighting = add_phong_light(lighting, blinn_phong(-directional_light.direction, directional_light.color));
 
 		for (int i=0; i<point_light_count; ++i) {
-			vec3 D =  world_pos - point_light_positions[i];
+			vec3 D = point_light_positions[i] - world_pos;
 			float dist = length(D);
 			lighting = add_phong_light(lighting, blinn_phong(D, point_light_colors[i]/(dist*dist)));
 		}

@@ -41,7 +41,7 @@ int main() {
 	scenes[DemoSponza].lights.directional.direction = {-0.7f, -1.f, 1.2f};
 	scenes[DemoSponza].lights.directional.color = {0.2f, 0.2f, 0.2f};
 	scenes[DemoSponza].lights.add_point_light({
-		.color = {5.f, 5.0f, 15.0f},
+		.color = {20.f, 10.0f, 10.0f},
 		.position = {0.0f, 0.f, -5.f}
 	});
 	scenes[DemoSponza].add_mesh_instance(
@@ -49,7 +49,7 @@ int main() {
 		{.translate = {0.f, 0.f, -5.f}, .scale = {0.2f, 0.2f, 0.2f}}
 	);
 	scenes[DemoSponza].lights.add_point_light({
-		.color = {15.f, 5.0f, 5.0f},
+		.color = {10.f, 10.0f, 20.0f},
 		.position = {0.0f, 0.f, 5.f}
 	});
 	scenes[DemoSponza].add_mesh_instance(
