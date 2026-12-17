@@ -9,7 +9,7 @@ std::vector<SubmeshInfo> cube_primitive_submeshes() {
 		};
 		SubmeshInfo sm = {
 			.element_count = 6,
-			.start_index = 6*i,
+			.start_index = static_cast<GLsizei>(6*i),
 			.material = mat
 		};
 		result.push_back(sm);

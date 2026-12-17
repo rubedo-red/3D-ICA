@@ -103,7 +103,7 @@
       <PreprocessorDefinitions>IMGUI_IMPL_OPENGL_LOADER_GLEW;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>include;External\IMGUI;External;External\ASSIMP\include;External\GLM;External\GLFW\include;External\GLEW</AdditionalIncludeDirectories>
-      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard>stdcpp23</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -144,8 +144,12 @@
     <ClCompile Include="src\Keith_Helpers.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\mesh.cpp" />
+    <ClCompile Include="src\primitives.cpp" />
     <ClCompile Include="src\renderer.cpp" />
+    <ClCompile Include="src\scene.cpp" />
     <ClCompile Include="src\skybox.cpp" />
+    <ClCompile Include="src\terrain.cpp" />
+    <ClCompile Include="src\transform.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="External\GLEW\eglew.h" />
@@ -166,10 +170,15 @@
     <ClInclude Include="include\freecamera.h" />
     <ClInclude Include="include\importer.h" />
     <ClInclude Include="include\Keith_Helpers.h" />
+    <ClInclude Include="include\lights.h" />
+    <ClInclude Include="include\logging.h" />
     <ClInclude Include="include\mesh.h" />
     <ClInclude Include="include\primitives.h" />
     <ClInclude Include="include\renderer.h" />
+    <ClInclude Include="include\scene.h" />
     <ClInclude Include="include\skybox.h" />
+    <ClInclude Include="include\terrain.h" />
+    <ClInclude Include="include\transform.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Data\Shaders\fragment_shader.frag" />

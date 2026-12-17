@@ -151,7 +151,7 @@ GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path,
 	stbi_set_flip_vertically_on_load(1);
 	GLuint* data{nullptr};
 	int width, height, channels;
-	if (const aiTexture* embedded = scene->GetEmbeddedTexture(texture_path.c_str())) {
+	if (const aiTexture* embedded = scene->GetEmbeddedTexture(texture_path.string().c_str())) {
 		log_message(LogLevel::info, std::format("loading embedded texture: {}", embedded->mFilename.C_Str()));
 		// if height is 0, embedded texture needs to be decoded
 		if (embedded->mHeight == 0) 
@@ -162,12 +162,12 @@ GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path,
 			height = embedded->mHeight;
 		}
 	} else {
-		log_message(LogLevel::info, std::format("loading texture: {}", (parent_path/texture_path).c_str()));
+		log_message(LogLevel::info, std::format("loading texture: {}", (parent_path/texture_path).string().c_str()));
 		if (!std::filesystem::exists(parent_path/texture_path)) {
 			log_message(LogLevel::error, "texture not found, falling back to default texture");
 			return 0;
 		}
-		data = (GLuint*)stbi_load((parent_path/texture_path).c_str(), &width, &height, &channels, 4);
+		data = (GLuint*)stbi_load((parent_path/texture_path).string().c_str(), &width, &height, &channels, 4);
 	}
 	if (data == nullptr) {
 		// if image loading failed, use default texture instead
