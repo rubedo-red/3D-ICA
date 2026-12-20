@@ -54,7 +54,7 @@ private:
 	GLuint skybox_vbo{0};
 	GLuint skybox_ebo{0};
 
-	void render_model_node(const ModelInstance& model_instance, const ModelNode& node, const glm::mat4& view_matrix, glm::mat4 transform=glm::mat4(1.f));
+	void render_model_node(const ModelInstance& model_instance, const ModelNode& node, glm::mat4 transform=glm::mat4(1.f));
 
 	void set_default_flags();
 	void create_mesh_shader();

@@ -1,4 +1,5 @@
 #include "renderer.h"
+#include "logging.h"
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb/stb_image.h"
@@ -143,8 +144,8 @@ void Renderer::render_scene(const Scene& scene, const glm::mat4& view_matrix) {
 	}
 }
 
-void Renderer::render_model_node(const ModelInstance& model_instance, const ModelNode& node, const glm::mat4& view_matrix, glm::mat4 transform) {
-	glm::mat4 trans = node.transform.matrix() * transform;
+void Renderer::render_model_node(const ModelInstance& model_instance, const ModelNode& node, glm::mat4 transform) {
+	glm::mat4 trans = transform * node.transform.matrix();
 	for (auto& mesh_index : node.meshes) {
 		const Mesh& mesh = model_instance.model->get_mesh(mesh_index);
 
@@ -178,7 +179,9 @@ void Renderer::render_model_node(const ModelInstance& model_instance, const Mode
 		glDrawElements(GL_TRIANGLES, mesh.element_count, GL_UNSIGNED_INT, (void*)(mesh.start_index*sizeof(GLuint)));
 	}
 
-	for (auto& child: node.children) render_model_node(model_instance, child, view_matrix, trans);
+	for (auto& child: node.children) {
+		render_model_node(model_instance, child, trans);
+	}
 }
 
 void Renderer::render_model(const ModelInstance& model_instance, const glm::mat4& view_matrix) {
@@ -189,7 +192,7 @@ void Renderer::render_model(const ModelInstance& model_instance, const glm::mat4
 	glUniform3f(mesh_uniforms.view_position, view_matrix[3][0], view_matrix[3][1], view_matrix[3][2]);
 	glUniformMatrix4fv(mesh_uniforms.view_transform, 1, GL_FALSE, glm::value_ptr(projection_matrix*view_matrix));
 
-	render_model_node(model_instance, model_instance.root, view_matrix);
+	render_model_node(model_instance, model_instance.root);
 
 	glBindVertexArray(0);
 	glBindTexture(GL_TEXTURE_2D, 0);

@@ -100,7 +100,7 @@ int main() {
 
 	scenes[DemoSponza].add_model_instance(
 		sponza_model,
-		{.translate = {-0.25f, -2.f, 0.f}, .yaw = -PI/2}
+		{.translate = {-0.25f, -2.f, 0.f}, .scale = {0.01f, 0.01f, 0.01f}, .yaw = -PI/2}
 	);
 
 	scenes[DemoLighting].lights.ambient = {0.f, 0.f, 0.f};

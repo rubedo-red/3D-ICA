@@ -77,11 +77,12 @@ Model create_terrain_model(std::string img_path, std::string texture_path, size_
 		.diffuse_texture = texture
 	};
 	
+	// cursed return value, need to clean up
 	return Model{verts, indices, {{
 		.element_count = static_cast<GLsizei>(indices.size()),
 		.material = mat
 	}},
-		{}
+		{{0}, {}, {}}
 	};
 }
 

@@ -13,7 +13,7 @@ Model::Model(const VertexData* verts, const GLsizei vert_count, const GLuint* in
 }
 
 const Mesh& Model::get_mesh(size_t index) {
-	if (index < meshes.size()) return meshes.front();
+	if (index >= meshes.size()) return meshes.front();
 	return meshes[index];
 }
 
