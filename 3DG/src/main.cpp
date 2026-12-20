@@ -39,10 +39,10 @@ int main() {
 	scenes[DemoMain].lights.directional.color = {0.8f, 0.8f, 0.9f};
 	scenes[DemoSponza].lights.ambient = {0.0f, 0.0f, 0.0f};
 	scenes[DemoSponza].lights.directional.direction = {-0.7f, -1.f, 1.2f};
-	scenes[DemoSponza].lights.directional.color = {0.2f, 0.2f, 0.2f};
+	scenes[DemoSponza].lights.directional.color = {0.0f, 0.0f, 0.0f};
 	scenes[DemoSponza].lights.add_point_light({
-		.color = {20.f, 10.0f, 10.0f},
-		.position = {0.0f, 0.f, -5.f}
+		.color = {10.f, 10.0f, 20.0f},
+		.position = {0.0f, 0.f, 5.f}
 	});
 	scenes[DemoSponza].add_model_instance(
 		renderer.cube_primitive,
@@ -50,7 +50,7 @@ int main() {
 	);
 	scenes[DemoSponza].lights.add_point_light({
 		.color = {10.f, 10.0f, 20.0f},
-		.position = {0.0f, 0.f, 5.f}
+		.position = {0.0f, 0.f, -5.f}
 	});
 	scenes[DemoSponza].add_model_instance(
 		renderer.cube_primitive,
@@ -200,14 +200,13 @@ int main() {
 			renderer.set_projection(glm::radians(50.f), aspect_ratio, 0.15f, 1000.f);
 			viewport_dirty = false;
 		}
-		const glm::mat4 view_matrix = camera.camera.calculate_view_matrix();
 	
 		renderer.set_wireframe(is_wireframe);
 		renderer.set_lighting_enable(lighting_enabled);
 
 		renderer.clear();
 	
-		renderer.render_scene(scenes[current_scene], view_matrix);
+		renderer.render_scene(scenes[current_scene], camera.camera);
 
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();

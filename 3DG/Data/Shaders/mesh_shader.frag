@@ -55,7 +55,10 @@ PhongLight blinn_phong(vec3 light_direction, vec3 light_color) {
 	float diffuse_strength = max(dot(N, L), 0);
 	vec3 diffuse = diffuse_strength * light_color;
 
-	float specular_strength = pow(max(dot(N, H), 0), material.shininess);
+	float specular_strength = 0.f;
+	if (diffuse_strength > 0.0) {
+		specular_strength = pow(max(dot(N, H), 0), material.shininess);
+	}
 	vec3 specular = light_color * specular_strength * material.specular * vec3(texture(material.specular_map, uv));
 
 	return PhongLight(diffuse, specular);

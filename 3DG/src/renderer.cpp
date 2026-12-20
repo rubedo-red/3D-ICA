@@ -127,8 +127,14 @@ void Renderer::clear() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
-void Renderer::render_scene(const Scene& scene, const glm::mat4& view_matrix) {
-	render_skybox(scene.skybox, view_matrix);
+void Renderer::render_scene(const Scene& scene, const Camera& camera) {
+	glm::mat4 view_matrix = camera.calculate_view_matrix();
+
+	glUseProgram(skybox_shader);
+	GLuint transform_loc = glGetUniformLocation(skybox_shader, "transform");
+	glm::mat4 trans = projection_matrix * glm::mat4(glm::mat3(view_matrix));
+	glUniformMatrix4fv(transform_loc, 1, GL_FALSE, glm::value_ptr(trans));
+	render_skybox(scene.skybox);
 
 	glUseProgram(mesh_shader);
 	glUniform1ui(mesh_uniforms.point_light_count, scene.lights.num_point_lights);
@@ -139,8 +145,14 @@ void Renderer::render_scene(const Scene& scene, const glm::mat4& view_matrix) {
 	glUniform3fv(mesh_uniforms.directional_light_color, 1, glm::value_ptr(scene.lights.directional.color));
 	glUniform3fv(mesh_uniforms.ambient_light, 1, glm::value_ptr(scene.lights.ambient));
 
+
+	glUniform3f(mesh_uniforms.view_direction, -view_matrix[0][2], -view_matrix[1][2], -view_matrix[2][2]);
+	glUniform3f(mesh_uniforms.view_position, camera.position.x, camera.position.y, camera.position.z);
+	glUniformMatrix4fv(mesh_uniforms.view_transform, 1, GL_FALSE, glm::value_ptr(projection_matrix*view_matrix));
+
+
 	for (auto& model: scene.model_instances) {
-		render_model(model, view_matrix);
+		render_model(model);
 	}
 }
 
@@ -184,13 +196,9 @@ void Renderer::render_model_node(const ModelInstance& model_instance, const Mode
 	}
 }
 
-void Renderer::render_model(const ModelInstance& model_instance, const glm::mat4& view_matrix) {
+void Renderer::render_model(const ModelInstance& model_instance) {
 	glUseProgram(mesh_shader);
 	glBindVertexArray(model_instance.model->VAO);
-
-	glUniform3f(mesh_uniforms.view_direction, -view_matrix[0][2], -view_matrix[1][2], -view_matrix[2][2]);
-	glUniform3f(mesh_uniforms.view_position, view_matrix[3][0], view_matrix[3][1], view_matrix[3][2]);
-	glUniformMatrix4fv(mesh_uniforms.view_transform, 1, GL_FALSE, glm::value_ptr(projection_matrix*view_matrix));
 
 	render_model_node(model_instance, model_instance.root);
 
@@ -198,16 +206,13 @@ void Renderer::render_model(const ModelInstance& model_instance, const glm::mat4
 	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-void Renderer::render_skybox(const Skybox& skybox, const glm::mat4& view_matrix) {
+void Renderer::render_skybox(const Skybox& skybox) {
 	// dont use depth when drawing skybox, it needs to be below the rest of the scene
 	glDepthMask(GL_FALSE);
 
 	glUseProgram(skybox_shader);
 	glBindVertexArray(skybox_vao);
 
-	GLuint transform_loc = glGetUniformLocation(skybox_shader, "transform");
-	glm::mat4 trans = projection_matrix * glm::mat4(glm::mat3(view_matrix));
-	glUniformMatrix4fv(transform_loc, 1, GL_FALSE, glm::value_ptr(trans));
 	glBindTexture(GL_TEXTURE_CUBE_MAP, skybox.texture);
 
 	glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, (void*)0);

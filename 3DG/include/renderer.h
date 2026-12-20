@@ -1,5 +1,6 @@
 #pragma once
 #include "primitives.h"
+#include "camera.h"
 #include "scene.h"
 
 struct MeshShaderUniformLocations {
@@ -32,9 +33,7 @@ public:
 	~Renderer();
 
 	void clear();
-	void render_model(const ModelInstance& model_instance, const glm::mat4& view_matrix);
-	void render_skybox(const Skybox& skybox, const glm::mat4& view_matrix);
-	void render_scene(const Scene& scene, const glm::mat4& view_matrix);
+	void render_scene(const Scene& scene, const Camera& camera);
 	void set_projection(float fov_y, float aspect, float near_dist, float far_dist);
 	void set_wireframe(bool enable);
 	void set_lighting_enable(bool enable);
@@ -54,6 +53,8 @@ private:
 	GLuint skybox_vbo{0};
 	GLuint skybox_ebo{0};
 
+	void render_model(const ModelInstance& model_instance);
+	void render_skybox(const Skybox& skybox);
 	void render_model_node(const ModelInstance& model_instance, const ModelNode& node, glm::mat4 transform=glm::mat4(1.f));
 
 	void set_default_flags();

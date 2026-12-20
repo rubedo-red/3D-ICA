@@ -9,6 +9,6 @@ public:
 	float pitch{0.f};
 	float yaw{0.f};
 
-	glm::mat4 calculate_view_matrix();
+	glm::mat4 calculate_view_matrix() const;
 private:
 };

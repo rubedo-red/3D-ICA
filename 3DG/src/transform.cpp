@@ -27,5 +27,8 @@ Transform transform_from_matrix(glm::mat4 matrix) {
 	trans.pitch = rotvec.x;
 	trans.yaw = rotvec.y;
 	trans.roll = rotvec.z;
+	
+	log_message(LogLevel::info, std::format("scale: {:.2f}, {:.2f}, {:.2f}", trans.scale.x, trans.scale.y, trans.scale.z));
+
 	return trans;
 }
