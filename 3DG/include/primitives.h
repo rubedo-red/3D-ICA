@@ -7,7 +7,8 @@ inline GLuint default_normal_map{0};
 
 void create_default_texture();
 
-std::vector<SubmeshInfo> cube_primitive_submeshes();
+ModelNode cube_primitive_root();
+std::vector<Mesh> cube_primitive_meshes();
 
 static constexpr glm::vec3 primitive_colors[] = {
 	{1.f, 0.f, 0.f},

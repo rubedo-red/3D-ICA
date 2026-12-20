@@ -4,7 +4,7 @@
 #include "stb/stb_image.h"
 
 Renderer::Renderer() :
-  cube_primitive(cube_data, sizeof(cube_data)/sizeof(VertexData), cube_indices, sizeof(cube_indices)/sizeof(GLuint), cube_primitive_submeshes())
+  cube_primitive(cube_data, sizeof(cube_data)/sizeof(VertexData), cube_indices, sizeof(cube_indices)/sizeof(GLuint), cube_primitive_meshes(), cube_primitive_root())
 {
 	set_default_flags();
 	create_mesh_shader();
@@ -138,50 +138,59 @@ void Renderer::render_scene(const Scene& scene, const glm::mat4& view_matrix) {
 	glUniform3fv(mesh_uniforms.directional_light_color, 1, glm::value_ptr(scene.lights.directional.color));
 	glUniform3fv(mesh_uniforms.ambient_light, 1, glm::value_ptr(scene.lights.ambient));
 
-	for (auto& mesh: scene.mesh_instances) {
-		render_mesh(mesh, view_matrix);
+	for (auto& model: scene.model_instances) {
+		render_model(model, view_matrix);
 	}
 }
 
-void Renderer::render_mesh(const MeshInstance& mesh_instance, const glm::mat4& view_matrix) {
-	glUseProgram(mesh_shader);
-	glBindVertexArray(mesh_instance.mesh->VAO);
+void Renderer::render_model_node(const ModelInstance& model_instance, const ModelNode& node, const glm::mat4& view_matrix, glm::mat4 transform) {
+	glm::mat4 trans = node.transform.matrix() * transform;
+	for (auto& mesh_index : node.meshes) {
+		const Mesh& mesh = model_instance.model->get_mesh(mesh_index);
 
-	glUniform3f(mesh_uniforms.view_direction, -view_matrix[0][2], -view_matrix[1][2], -view_matrix[2][2]);
-	glUniform3f(mesh_uniforms.view_position, view_matrix[3][0], view_matrix[3][1], view_matrix[3][2]);
-	glUniformMatrix4fv(mesh_uniforms.view_transform, 1, GL_FALSE, glm::value_ptr(projection_matrix*view_matrix));
-
-	for (auto& submesh : mesh_instance.mesh->submeshes) {
 		glActiveTexture(GL_TEXTURE0);
-		if (submesh.material.diffuse_texture != 0)
-			glBindTexture(GL_TEXTURE_2D, submesh.material.diffuse_texture);
+		if (mesh.material.diffuse_texture != 0)
+			glBindTexture(GL_TEXTURE_2D, mesh.material.diffuse_texture);
 		else
 			glBindTexture(GL_TEXTURE_2D, default_texture);
 		glActiveTexture(GL_TEXTURE1);
-		if (submesh.material.specular_texture != 0)
-			glBindTexture(GL_TEXTURE_2D, submesh.material.specular_texture);
+		if (mesh.material.specular_texture != 0)
+			glBindTexture(GL_TEXTURE_2D, mesh.material.specular_texture);
 		else 
 			glBindTexture(GL_TEXTURE_2D, default_texture);
 		glActiveTexture(GL_TEXTURE2);
-		if (submesh.material.normal_texture != 0)
-			glBindTexture(GL_TEXTURE_2D, submesh.material.normal_texture);
+		if (mesh.material.normal_texture != 0)
+			glBindTexture(GL_TEXTURE_2D, mesh.material.normal_texture);
 		else
 			glBindTexture(GL_TEXTURE_2D, default_normal_map);
-		glUniform1i(mesh_uniforms.use_normal_map, (submesh.material.normal_texture != 0));
+		glUniform1i(mesh_uniforms.use_normal_map, (mesh.material.normal_texture != 0));
 		glActiveTexture(GL_TEXTURE0);
 
 		glUniform1i(mesh_uniforms.material_diffuse_map, 0);
 		glUniform1i(mesh_uniforms.material_specular_map, 1);
 		glUniform1i(mesh_uniforms.material_normal_map, 2);
 
-		glUniform3fv(mesh_uniforms.material_tint, 1, glm::value_ptr(submesh.material.tint));
-		glUniform3fv(mesh_uniforms.material_specular, 1, glm::value_ptr(submesh.material.specular));
-		glUniform1f(mesh_uniforms.material_shininess, submesh.material.shininess);
+		glUniform3fv(mesh_uniforms.material_tint, 1, glm::value_ptr(mesh.material.tint));
+		glUniform3fv(mesh_uniforms.material_specular, 1, glm::value_ptr(mesh.material.specular));
+		glUniform1f(mesh_uniforms.material_shininess, mesh.material.shininess);
 
-		glm::mat4 trans = mesh_instance.transform.matrix() * submesh.transform;
 		glUniformMatrix4fv(mesh_uniforms.mesh_transform, 1, GL_FALSE, glm::value_ptr(trans));
-		glDrawElements(GL_TRIANGLES, submesh.element_count, GL_UNSIGNED_INT, (void*)(submesh.start_index*sizeof(GLuint)));
+		glDrawElements(GL_TRIANGLES, mesh.element_count, GL_UNSIGNED_INT, (void*)(mesh.start_index*sizeof(GLuint)));
 	}
+
+	for (auto& child: node.children) render_model_node(model_instance, child, view_matrix, trans);
+}
+
+void Renderer::render_model(const ModelInstance& model_instance, const glm::mat4& view_matrix) {
+	glUseProgram(mesh_shader);
+	glBindVertexArray(model_instance.model->VAO);
+
+	glUniform3f(mesh_uniforms.view_direction, -view_matrix[0][2], -view_matrix[1][2], -view_matrix[2][2]);
+	glUniform3f(mesh_uniforms.view_position, view_matrix[3][0], view_matrix[3][1], view_matrix[3][2]);
+	glUniformMatrix4fv(mesh_uniforms.view_transform, 1, GL_FALSE, glm::value_ptr(projection_matrix*view_matrix));
+
+	render_model_node(model_instance, model_instance.root, view_matrix);
+
 	glBindVertexArray(0);
 	glBindTexture(GL_TEXTURE_2D, 0);
 }

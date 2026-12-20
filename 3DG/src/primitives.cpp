@@ -1,18 +1,26 @@
 #include "primitives.h"
 
-std::vector<SubmeshInfo> cube_primitive_submeshes() {
-	std::vector<SubmeshInfo> result;
+std::vector<Mesh> cube_primitive_meshes() {
+	std::vector<Mesh> result;
 	for (size_t i = 0; i < 6; i++) {
 		Material mat = {
 			.specular = {0.3f, 0.3f, 0.3f},
 			.tint = primitive_colors[i%(sizeof(primitive_colors)/sizeof(glm::vec3))]
 		};
-		SubmeshInfo sm = {
+		Mesh m = {
 			.element_count = 6,
 			.start_index = static_cast<GLsizei>(6*i),
 			.material = mat
 		};
-		result.push_back(sm);
+		result.push_back(m);
+	}
+	return result;
+}
+
+ModelNode cube_primitive_root() {
+	ModelNode result;
+	for (size_t i = 0; i < 6; i++) {
+		result.meshes.push_back(i);
 	}
 	return result;
 }

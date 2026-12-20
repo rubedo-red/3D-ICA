@@ -32,7 +32,7 @@ public:
 	~Renderer();
 
 	void clear();
-	void render_mesh(const MeshInstance& mesh_instance, const glm::mat4& view_matrix);
+	void render_model(const ModelInstance& model_instance, const glm::mat4& view_matrix);
 	void render_skybox(const Skybox& skybox, const glm::mat4& view_matrix);
 	void render_scene(const Scene& scene, const glm::mat4& view_matrix);
 	void set_projection(float fov_y, float aspect, float near_dist, float far_dist);
@@ -41,7 +41,7 @@ public:
 
 	glm::mat4 projection_matrix{glm::mat4{1.f}};
 
-	Mesh cube_primitive;
+	Model cube_primitive;
 private:
 	
 	MeshShaderUniformLocations mesh_uniforms;
@@ -49,11 +49,12 @@ private:
 	GLuint mesh_shader{0};
 	GLuint skybox_shader{0};
 	
-	// meshes that should only be stored once and are used everywhere should be stored directly in the renderer
+	// models that should only be stored once and are used everywhere should be stored directly in the renderer
 	GLuint skybox_vao{0};
 	GLuint skybox_vbo{0};
 	GLuint skybox_ebo{0};
 
+	void render_model_node(const ModelInstance& model_instance, const ModelNode& node, const glm::mat4& view_matrix, glm::mat4 transform=glm::mat4(1.f));
 
 	void set_default_flags();
 	void create_mesh_shader();

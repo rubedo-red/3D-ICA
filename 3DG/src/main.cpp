@@ -28,9 +28,9 @@ int main() {
 
 	Renderer renderer = Renderer();
 
-	Mesh terrain_mesh = create_terrain_mesh("Data/Heightmaps/perlin.png", "Data/Textures/grass11.bmp" , 200, 200, 0.5f, 16.f, 0.03f);
-	Mesh lighting_floor_mesh = create_terrain_mesh("Data/Heightmaps/perlin.png", "" , 50, 50, 0.5f, 1.f, 0.5f);
-	Mesh sponza_mesh = model_to_mesh("Data/Models/Sponza/glTF/Sponza.gltf");
+	Model terrain_model = create_terrain_model("Data/Heightmaps/perlin.png", "Data/Textures/grass11.bmp" , 200, 200, 0.5f, 16.f, 0.03f);
+	Model lighting_floor_model = create_terrain_model("Data/Heightmaps/perlin.png", "" , 50, 50, 0.5f, 1.f, 0.5f);
+	Model sponza_model = import_model("Data/Models/Sponza/glTF/Sponza.gltf");
 	
 	Demo current_scene = DemoMain;
 
@@ -44,7 +44,7 @@ int main() {
 		.color = {20.f, 10.0f, 10.0f},
 		.position = {0.0f, 0.f, -5.f}
 	});
-	scenes[DemoSponza].add_mesh_instance(
+	scenes[DemoSponza].add_model_instance(
 		renderer.cube_primitive,
 		{.translate = {0.f, 0.f, -5.f}, .scale = {0.2f, 0.2f, 0.2f}}
 	);
@@ -52,7 +52,7 @@ int main() {
 		.color = {10.f, 10.0f, 20.0f},
 		.position = {0.0f, 0.f, 5.f}
 	});
-	scenes[DemoSponza].add_mesh_instance(
+	scenes[DemoSponza].add_model_instance(
 		renderer.cube_primitive,
 		{.translate = {0.f, 0.f, 5.f}, .scale = {0.2f, 0.2f, 0.2f}}
 	);
@@ -80,26 +80,26 @@ int main() {
 		"Data/Models/Sky/Hills/skybox_front.JPG"
 	};
 
-	size_t cube = scenes[DemoCubes].add_mesh_instance(
+	size_t cube = scenes[DemoCubes].add_model_instance(
 		renderer.cube_primitive,
 		{.translate = {-2.f, 0.f, -8.f}}
 	);
-	size_t cube2 = scenes[DemoCubes].add_mesh_instance(
+	size_t cube2 = scenes[DemoCubes].add_model_instance(
 		renderer.cube_primitive,
 		{.translate = {0.0f, 0.f, -8.f}}
 	);
-	size_t cube3 = scenes[DemoCubes].add_mesh_instance(
+	size_t cube3 = scenes[DemoCubes].add_model_instance(
 		renderer.cube_primitive,
 		{.translate = {2.f, 0.f, -8.f}}
 	);
 
-	scenes[DemoMain].add_mesh_instance(
-		terrain_mesh,
+	scenes[DemoMain].add_model_instance(
+		terrain_model,
 		{.translate = {0.f, -13.f, -8.f}}
 	);
 
-	scenes[DemoSponza].add_mesh_instance(
-		sponza_mesh,
+	scenes[DemoSponza].add_model_instance(
+		sponza_model,
 		{.translate = {-0.25f, -2.f, 0.f}, .yaw = -PI/2}
 	);
 
@@ -114,20 +114,20 @@ int main() {
 	scenes[DemoLighting].lights.add_point_light({
 		.color = {0.5f, 5.0f, 0.5f},
 	});
-	scenes[DemoLighting].add_mesh_instance(
+	scenes[DemoLighting].add_model_instance(
 		renderer.cube_primitive,
 		{.translate = {0.0f, 0.f, -4.f}}
 	);
-	scenes[DemoLighting].add_mesh_instance(
+	scenes[DemoLighting].add_model_instance(
 		renderer.cube_primitive,
 		{.translate = {-4.0f, 0.f, -4.f}}
 	);
-	scenes[DemoLighting].add_mesh_instance(
+	scenes[DemoLighting].add_model_instance(
 		renderer.cube_primitive,
 		{.translate = {4.0f, 0.f, -4.f}}
 	);
-	scenes[DemoLighting].add_mesh_instance(
-		lighting_floor_mesh,
+	scenes[DemoLighting].add_model_instance(
+		lighting_floor_model,
 		{.translate = {0.0f, -1.5f, -4.f}}
 	);
 
@@ -184,13 +184,13 @@ int main() {
 		}
 		changing_scene = (glfwGetKey(window, GLFW_KEY_MINUS) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_EQUAL) == GLFW_PRESS);
 
-		scenes[DemoCubes].mesh_instances[cube].transform.translate.y = static_cast<float>(sin(elapsed_time*1.f));
-		scenes[DemoCubes].mesh_instances[cube].transform.translate.z = static_cast<float>(cos(elapsed_time*1.f))-8.f;
-		scenes[DemoCubes].mesh_instances[cube2].transform.yaw += dt;
-		scenes[DemoCubes].mesh_instances[cube2].transform.pitch += dt*0.3;
-		scenes[DemoCubes].mesh_instances[cube3].transform.scale.y = std::max(1.f+static_cast<float>(sin(elapsed_time*1.f)), 0.1f)/1.5f;
-		scenes[DemoCubes].mesh_instances[cube3].transform.scale.x = std::max(1.f+static_cast<float>(sin(elapsed_time*0.7f)), 0.1f)/1.5f;
-		scenes[DemoCubes].mesh_instances[cube3].transform.scale.z = std::max(1.f+static_cast<float>(sin(elapsed_time*0.4f)), 0.1f)/1.5f;
+		scenes[DemoCubes].model_instances[cube].root.transform.translate.y = static_cast<float>(sin(elapsed_time*1.f));
+		scenes[DemoCubes].model_instances[cube].root.transform.translate.z = static_cast<float>(cos(elapsed_time*1.f))-8.f;
+		scenes[DemoCubes].model_instances[cube2].root.transform.yaw += dt;
+		scenes[DemoCubes].model_instances[cube2].root.transform.pitch += dt*0.3;
+		scenes[DemoCubes].model_instances[cube3].root.transform.scale.y = std::max(1.f+static_cast<float>(sin(elapsed_time*1.f)), 0.1f)/1.5f;
+		scenes[DemoCubes].model_instances[cube3].root.transform.scale.x = std::max(1.f+static_cast<float>(sin(elapsed_time*0.7f)), 0.1f)/1.5f;
+		scenes[DemoCubes].model_instances[cube3].root.transform.scale.z = std::max(1.f+static_cast<float>(sin(elapsed_time*0.4f)), 0.1f)/1.5f;
 
 		scenes[DemoLighting].lights.point_positions[0] = {sin(elapsed_time)*3.f, 0.f, -4.f + cos(elapsed_time)*3.f};
 		scenes[DemoLighting].lights.point_positions[1] = {sin(elapsed_time+(PI*2.f/3.f))*3.f, 0.f, -4.f + cos(elapsed_time+(PI*2.f/3.f))*3.f};

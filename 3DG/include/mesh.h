@@ -39,39 +39,47 @@ struct Material {
 	GLuint normal_texture{0};
 };
 
-struct SubmeshInfo {
+struct Mesh {
 	GLsizei element_count{0};
 	GLsizei start_index{0};
 	Material material{};
-	glm::mat4 transform{glm::mat4(1.f)};
 };
 
-struct MeshInstance;
+struct ModelNode {
+	std::vector<size_t> meshes;
+	std::vector<ModelNode> children;
+	Transform transform{};
+};
 
-class Mesh {
+struct ModelInstance;
+
+class Model {
 public:
-	Mesh(const std::vector<VertexData>& verts, const std::vector<GLuint>& indices, const std::vector<SubmeshInfo>& sms);
-	Mesh(const VertexData* verts, const GLsizei vert_count, const GLuint* indices, const GLsizei index_count, const std::vector<SubmeshInfo>& sms);
-	~Mesh();
+	Model(const std::vector<VertexData>& verts, const std::vector<GLuint>& indices, const std::vector<Mesh>& _meshes, const ModelNode& root);
+	Model(const VertexData* verts, const GLsizei vert_count, const GLuint* indices, const GLsizei index_count, const std::vector<Mesh>& _meshes, const ModelNode& root);
+	~Model();
 
 	// public since they need to be accessed by the renderer, shouldn't be modified directly unless you really know what you're doing
 	GLuint VAO{0};
 
-	std::vector<SubmeshInfo> submeshes;
-
-	MeshInstance instance();
+	ModelInstance instance();
 
 	// disallow copying as to not run into issues with lifetimes of openGL objects
-	Mesh(const Mesh& other) = delete;
-	Mesh& operator=(const Mesh& other) = delete;
+	Model(const Model& other) = delete;
+	Model& operator=(const Model& other) = delete;
 
 	// allow only explicit transference of resource ownership
-	Mesh(Mesh&& other);
-	Mesh& operator=(Mesh&& other);
+	Model(Model&& other);
+	Model& operator=(Model&& other);
+
+	const Mesh& get_mesh(size_t index);
 	
 private:
 	GLuint VBO{0};
 	GLuint EBO{0};
+
+	std::vector<Mesh> meshes;
+	ModelNode root;
 
 	void create_buffers(
 		const VertexData *verts, const size_t num_verts, 
@@ -79,7 +87,7 @@ private:
 	);
 };
 
-struct MeshInstance {
-	Mesh* mesh=nullptr;
-	Transform transform=Transform{};
+struct ModelInstance {
+	Model* model=nullptr;
+	ModelNode root;
 };

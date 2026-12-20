@@ -27,7 +27,7 @@ public:
 
 	SceneLights lights; 
 	Skybox skybox;
-	std::vector<MeshInstance> mesh_instances;
+	std::vector<ModelInstance> model_instances;
 
-	size_t add_mesh_instance(Mesh& mesh, const Transform& transform);
+	size_t add_model_instance(Model& model, const Transform& transform);
 };

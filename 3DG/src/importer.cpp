@@ -26,7 +26,7 @@ Image::~Image() {
 	stbi_image_free(data);
 }
 
-Mesh model_to_mesh(const std::string& model) {
+Model import_model(const std::string& model) {
 	log_message(LogLevel::info, std::format("loading model: {}", model));
 	std::filesystem::path model_path(model);
 	if (!std::filesystem::exists(model)) {
@@ -43,7 +43,7 @@ Mesh model_to_mesh(const std::string& model) {
 	aiMatrix4x4 trans;
 	std::vector<Material> materials;
 	materials.reserve(scene->mNumMaterials);
-	std::vector<SubmeshInfo> submeshes;
+	std::vector<Mesh> submeshes;
 	submeshes.reserve(scene->mNumMeshes);
 	std::vector<VertexData> verts;
 	std::vector<GLuint> indices;
@@ -103,7 +103,7 @@ Mesh model_to_mesh(const std::string& model) {
 		materials.push_back(material);
 	}
 	for (size_t i{0}; i < scene->mNumMeshes; i++) {
-		SubmeshInfo mesh_info;
+		Mesh mesh_info;
 		const auto& mesh = *scene->mMeshes[i];
 		mesh_info.start_index = indices.size();
 		mesh_info.material = materials[mesh.mMaterialIndex];
@@ -141,10 +141,7 @@ Mesh model_to_mesh(const std::string& model) {
 		submeshes.push_back(mesh_info);
 	}
 
-	std::vector<SubmeshInfo> parts;
-	visit_ai_node(scene->mRootNode, submeshes, parts);
-
-	return Mesh(verts, indices, parts);
+	return Model(verts, indices, submeshes, convert_ai_node(scene->mRootNode, submeshes));
 }
 
 GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path, std::filesystem::path parent_path, bool use_srgb) {
@@ -185,14 +182,15 @@ GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path,
 	return gltext;
 }
 
-void visit_ai_node(aiNode *node, std::vector<SubmeshInfo>& unique_meshes, std::vector<SubmeshInfo>& parts, glm::mat4 p_trans) {
-	glm::mat4 trans = p_trans * ai_mat4_to_glm(node->mTransformation);
-	for (size_t i = 0; i < node->mNumMeshes; i++) {
-		SubmeshInfo m = unique_meshes[node->mMeshes[i]];
-		m.transform = trans;
-		parts.push_back(m);
-	}
-	for (size_t i = 0; i < node->mNumChildren; i++) {
-		visit_ai_node(node->mChildren[i], unique_meshes, parts, trans);
-	}
+ModelNode convert_ai_node(aiNode *node, std::vector<Mesh>& unique_meshes) {
+	ModelNode model_node{};
+	model_node.transform = transform_from_matrix(ai_mat4_to_glm(node->mTransformation));
+
+	for (size_t i = 0; i < node->mNumMeshes; i++)
+		model_node.meshes.push_back(node->mMeshes[i]);
+
+	for (size_t i = 0; i < node->mNumChildren; i++)
+		model_node.children.push_back(convert_ai_node(node->mChildren[i], unique_meshes));
+
+	return model_node;
 }

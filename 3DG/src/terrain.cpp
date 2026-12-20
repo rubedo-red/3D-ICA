@@ -3,7 +3,7 @@
 
 void make_terrain_tri(std::vector<VertexData>& verts, std::vector<GLuint>& indices, GLuint a, GLuint b, GLuint c);
 
-Mesh create_terrain_mesh(std::string img_path, std::string texture_path, size_t cells_w, size_t cells_h, GLfloat cell_size, GLfloat height, GLfloat texture_scale) {
+Model create_terrain_model(std::string img_path, std::string texture_path, size_t cells_w, size_t cells_h, GLfloat cell_size, GLfloat height, GLfloat texture_scale) {
 	// dont need flipped image here
 	stbi_set_flip_vertically_on_load(0);
 	Image noise_img = load_image(img_path);
@@ -77,10 +77,12 @@ Mesh create_terrain_mesh(std::string img_path, std::string texture_path, size_t 
 		.diffuse_texture = texture
 	};
 	
-	return Mesh{verts, indices, {{
+	return Model{verts, indices, {{
 		.element_count = static_cast<GLsizei>(indices.size()),
 		.material = mat
-	}}};
+	}},
+		{}
+	};
 }
 
 void make_terrain_tri(std::vector<VertexData>& verts, std::vector<GLuint>& indices, GLuint a, GLuint b, GLuint c) {

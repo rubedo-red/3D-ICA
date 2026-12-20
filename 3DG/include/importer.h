@@ -6,12 +6,12 @@
 
 #include <filesystem>
 
-Mesh model_to_mesh(const std::string& model);
+Model import_model(const std::string& file);
 
 // caller is resposible for ownership of returned texture
 GLuint texture_from_ai(const aiScene *scene, std::filesystem::path texture_path, std::filesystem::path parent_path, bool use_srgb=true);
 
-void visit_ai_node(aiNode *node, std::vector<SubmeshInfo>& unique_meshes, std::vector<SubmeshInfo>& parts, glm::mat4 p_trans=glm::mat4(1.f));
+ModelNode convert_ai_node(aiNode *node, std::vector<Mesh>& unique_meshes);
 
 struct Image {
 	~Image();

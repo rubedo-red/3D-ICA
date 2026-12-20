@@ -1,16 +1,23 @@
 #include "mesh.h"
 
-Mesh::Mesh(const std::vector<VertexData>& verts, const std::vector<GLuint>& indices, const std::vector<SubmeshInfo>& sms) {
+Model::Model(const std::vector<VertexData>& verts, const std::vector<GLuint>& indices, const std::vector<Mesh>& _meshes, const ModelNode& root_node) {
 	create_buffers(verts.data(), verts.size(), indices.data(), indices.size());
-	submeshes = sms;
+	meshes = _meshes;
+	root = root_node;
 }
 
-Mesh::Mesh(const VertexData* verts, const GLsizei vert_count, const GLuint* indices, const GLsizei index_count, const std::vector<SubmeshInfo>& sms) {
+Model::Model(const VertexData* verts, const GLsizei vert_count, const GLuint* indices, const GLsizei index_count, const std::vector<Mesh>& _meshes, const ModelNode& root_node) {
 	create_buffers(verts, vert_count, indices, index_count);
-	submeshes = sms;
+	meshes = _meshes;
+	root = root_node;
 }
 
-Mesh::Mesh(Mesh&& other) {
+const Mesh& Model::get_mesh(size_t index) {
+	if (index < meshes.size()) return meshes.front();
+	return meshes[index];
+}
+
+Model::Model(Model&& other) {
 	VBO = other.VBO;
 	EBO = other.EBO;
 	VAO = other.VAO;
@@ -19,7 +26,7 @@ Mesh::Mesh(Mesh&& other) {
 	other.EBO = 0;
 }
 
-Mesh& Mesh::operator=(Mesh&& other) {
+Model& Model::operator=(Model&& other) {
 	if (this == &other)
 		return *this;
 	glDeleteBuffers(1, &VBO);
@@ -31,34 +38,30 @@ Mesh& Mesh::operator=(Mesh&& other) {
 	other.VBO = 0;
 	other.VAO = 0;
 	other.EBO = 0;
-	for (auto& sm: submeshes) {
-		glDeleteTextures(3, &sm.material.diffuse_texture);
-	}
-	submeshes = other.submeshes;
-	for (auto& sm: other.submeshes) {
-		sm.material.diffuse_texture = 0;
-		sm.material.specular_texture = 0;
-		sm.material.normal_texture = 0;
-	}
+	for (auto& mesh : meshes)
+		glDeleteTextures(3, &mesh.material.diffuse_texture);
+	meshes = other.meshes;
+	other.meshes.clear();
+	root = other.root;
 	return *this;
 }
 
-Mesh::~Mesh() {
+Model::~Model() {
 	glDeleteBuffers(1, &VBO);
 	glDeleteBuffers(1, &EBO);
 	glDeleteVertexArrays(1, &VAO);
-	for (auto& sm: submeshes) {
-		glDeleteTextures(3, &sm.material.diffuse_texture);
-	}
+	for (auto& mesh : meshes)
+		glDeleteTextures(3, &mesh.material.diffuse_texture);
 }
 
-MeshInstance Mesh::instance() {
+ModelInstance Model::instance() {
 	return {
-		.mesh = this,
+		.model = this,
+		.root = root
 	};
 }
 
-void Mesh::create_buffers(
+void Model::create_buffers(
 	const VertexData *verts, const size_t num_verts, 
 	const GLuint *indices, const size_t num_indices
 ) {
