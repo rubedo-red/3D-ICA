@@ -16,8 +16,21 @@ float aspect_ratio{1.f};
 bool is_wireframe{false};
 bool lighting_enabled{true};
 
-enum Demo : size_t { DemoMain, DemoSponza, DemoLighting, DemoCubes, DemoCount };
+enum Demo : size_t { DemoMain, DemoSponza, DemoLighting, DemoSpotlight, DemoArm, DemoCubes, DemoCount };
 Scene scenes[DemoCount]{};
+Demo current_scene{DemoMain};
+FreeCamera camera;
+
+void increment_current_scene() {
+	current_scene = static_cast<Demo>((current_scene+1)%DemoCount);
+	camera.camera = {};
+}
+
+void decrement_current_scene() {
+	if (current_scene == 0) current_scene = static_cast<Demo>(DemoCount - 1);
+	else current_scene = static_cast<Demo>(current_scene - 1);
+	camera.camera = {};
+}
 
 int main() {
 	GLFWwindow* window{ KeithHelpers::CreateGLFWWindow(960, 960, "3DG") };
@@ -28,41 +41,52 @@ int main() {
 
 	Renderer renderer = Renderer();
 
-	Model terrain_model = create_terrain_model("Data/Heightmaps/perlin.png", "Data/Textures/grass11.bmp" , 200, 200, 0.5f, 16.f, 0.03f);
+	Model terrain_model = create_terrain_model("Data/Heightmaps/perlin.png", "Data/Textures/grass11.bmp" , 200, 200, 3.0f, 32.f, 0.005f);
 	Model lighting_floor_model = create_terrain_model("Data/Heightmaps/perlin.png", "" , 50, 50, 0.5f, 1.f, 0.5f);
 	Model sponza_model = import_model("Data/Models/Sponza/glTF/Sponza.gltf");
+	Model arm_model = import_model("Data/Models/Arm.glb");
 	
-	Demo current_scene = DemoMain;
-
-	scenes[DemoMain].lights.ambient = {0.05f, 0.06f, 0.07f};
-	scenes[DemoMain].lights.directional.direction = {1.f, -1.f, -0.5f};
-	scenes[DemoMain].lights.directional.color = {0.8f, 0.8f, 0.9f};
+	scenes[DemoMain].name = "Main";
+	scenes[DemoSponza].name = "Sponza";
+	scenes[DemoLighting].name = "Point Lights";
+	scenes[DemoSpotlight].name = "Spot Lights";
+	scenes[DemoCubes].name = "Cubes";
+	scenes[DemoArm].name = "Heirarchy";
+	
+	scenes[DemoMain].lights.ambient = {0.07f, 0.065f, 0.06f};
+	scenes[DemoMain].lights.directional.direction = {0.5f, -0.5f, 1.f};
+	scenes[DemoMain].lights.directional.color = {0.9f, 0.85f, 0.75f};
 	scenes[DemoSponza].lights.ambient = {0.0f, 0.0f, 0.0f};
 	scenes[DemoSponza].lights.directional.direction = {-0.7f, -1.f, 1.2f};
-	scenes[DemoSponza].lights.directional.color = {0.0f, 0.0f, 0.0f};
+	scenes[DemoSponza].lights.directional.color = {0.2f, 0.2f, 0.2f};
 	scenes[DemoSponza].lights.add_point_light({
 		.color = {10.f, 10.0f, 20.0f},
 		.position = {0.0f, 0.f, 5.f}
 	});
-	scenes[DemoSponza].add_model_instance(
-		renderer.cube_primitive,
-		{.translate = {0.f, 0.f, -5.f}, .scale = {0.2f, 0.2f, 0.2f}}
-	);
 	scenes[DemoSponza].lights.add_point_light({
-		.color = {10.f, 10.0f, 20.0f},
+		.color = {20.f, 10.0f, 10.0f},
 		.position = {0.0f, 0.f, -5.f}
 	});
-	scenes[DemoSponza].add_model_instance(
-		renderer.cube_primitive,
-		{.translate = {0.f, 0.f, 5.f}, .scale = {0.2f, 0.2f, 0.2f}}
-	);
+	{
+		size_t red_light = scenes[DemoSponza].add_model_instance(
+			renderer.cube_primitive,
+			{.translate = {0.f, 0.f, -5.f}, .scale = {0.2f, 0.2f, 0.2f}}
+		);
+		size_t blue_light = scenes[DemoSponza].add_model_instance(
+			renderer.cube_primitive,
+			{.translate = {0.f, 0.f, 5.f}, .scale = {0.2f, 0.2f, 0.2f}}
+		);
+		scenes[DemoSponza].model_instances[red_light].root.color = {0.f, 0.f, 0.f};
+		scenes[DemoSponza].model_instances[blue_light].root.color = {0.f, 0.f, 0.f};
+		scenes[DemoSponza].model_instances[red_light].root.emissive = {1.f, 0.5f, 0.5f};
+		scenes[DemoSponza].model_instances[blue_light].root.emissive = {0.5f, 0.5f, 1.f};
+	}
 
 	scenes[DemoCubes].lights.ambient = {0.2f, 0.2f, 0.2f};
 	scenes[DemoCubes].lights.directional.direction = {1.f, -1.f, 0.f};
 	scenes[DemoCubes].lights.directional.color = {0.8f, 0.8f, 0.8f};
 
-
-	scenes[DemoMain].skybox = {
+	scenes[DemoArm].skybox = {
 		"Data/Models/Sky/Clouds/SkyBox_Right.tga",
 		"Data/Models/Sky/Clouds/SkyBox_Left.tga",
 		"Data/Models/Sky/Clouds/SkyBox_Top.tga",
@@ -71,13 +95,22 @@ int main() {
 		"Data/Models/Sky/Clouds/SkyBox_Front.tga"
 	};
 
-	scenes[DemoSponza].skybox = {
+	scenes[DemoMain].skybox = {
 		"Data/Models/Sky/Hills/skybox_right.JPG",
 		"Data/Models/Sky/Hills/skybox_left.JPG",
 		"Data/Models/Sky/Hills/skybox_top.JPG",
 		"Data/Models/Sky/Hills/skybox_bottom.JPG",
 		"Data/Models/Sky/Hills/skybox_back.JPG",
 		"Data/Models/Sky/Hills/skybox_front.JPG"
+	};
+
+	scenes[DemoSponza].skybox = {
+		"Data/Models/Sky/Mountains/2.jpg",
+		"Data/Models/Sky/Mountains/4.jpg",
+		"Data/Models/Sky/Mountains/6.jpg",
+		"Data/Models/Sky/Mountains/5.jpg",
+		"Data/Models/Sky/Mountains/3.jpg",
+		"Data/Models/Sky/Mountains/1.jpg"
 	};
 
 	size_t cube = scenes[DemoCubes].add_model_instance(
@@ -95,12 +128,21 @@ int main() {
 
 	scenes[DemoMain].add_model_instance(
 		terrain_model,
-		{.translate = {0.f, -13.f, -8.f}}
+		{.translate = {0.f, -24.f, -8.f}}
 	);
 
 	scenes[DemoSponza].add_model_instance(
 		sponza_model,
 		{.translate = {-0.25f, -2.f, 0.f}, .scale = {0.01f, 0.01f, 0.01f}, .yaw = -PI/2}
+	);
+	scenes[DemoArm].lights.ambient = {0.1f, 0.1f, 0.1f};
+	size_t arm = scenes[DemoArm].add_model_instance(
+		arm_model,
+		{.translate = {-2.f, 0.f, -8.f}, .scale = {0.5f, 0.5f, 0.5f}, .yaw = PI/2.f}
+	);
+	size_t arm2 = scenes[DemoArm].add_model_instance(
+		arm_model,
+		{.translate = {2.f, 0.f, -8.f}, .scale = {0.3f, 0.3f, 0.3f}, .pitch = PI/4.f, .yaw = PI/2.f}
 	);
 
 	scenes[DemoLighting].lights.ambient = {0.f, 0.f, 0.f};
@@ -130,8 +172,6 @@ int main() {
 		lighting_floor_model,
 		{.translate = {0.0f, -1.5f, -4.f}}
 	);
-
-	FreeCamera camera;
 
 	bool changing_scene = false;
 	double prev_time = glfwGetTime();
@@ -171,15 +211,12 @@ int main() {
 
 		if (!changing_scene) {
 			if (glfwGetKey(window, GLFW_KEY_EQUAL) == GLFW_PRESS) {
-				camera.camera = {};
 				changing_scene = true;
-				current_scene = static_cast<Demo>((current_scene + 1)%DemoCount);
+				increment_current_scene();
 			}
 			else if (glfwGetKey(window, GLFW_KEY_MINUS) == GLFW_PRESS) {
-				camera.camera = {};
 				changing_scene = true;
-				if (current_scene == 0) current_scene = static_cast<Demo>(DemoCount - 1);
-				else current_scene = static_cast<Demo>(current_scene - 1);
+				decrement_current_scene();
 			}
 		}
 		changing_scene = (glfwGetKey(window, GLFW_KEY_MINUS) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_EQUAL) == GLFW_PRESS);
@@ -195,6 +232,15 @@ int main() {
 		scenes[DemoLighting].lights.point_positions[0] = {sin(elapsed_time)*3.f, 0.f, -4.f + cos(elapsed_time)*3.f};
 		scenes[DemoLighting].lights.point_positions[1] = {sin(elapsed_time+(PI*2.f/3.f))*3.f, 0.f, -4.f + cos(elapsed_time+(PI*2.f/3.f))*3.f};
 		scenes[DemoLighting].lights.point_positions[2] = {sin(elapsed_time+(PI*4.f/3.f))*3.f, 0.f, -4.f + cos(elapsed_time+(PI*4.f/3.f))*3.f};
+		scenes[DemoArm].model_instances[arm].root.transform.roll += dt*0.5;
+		scenes[DemoArm].model_instances[arm].root.children[0].transform.yaw = cos(elapsed_time)*2.f;
+		scenes[DemoArm].model_instances[arm].root.children[0].children[0].transform.pitch = (sin(elapsed_time*3.f)+1.f)/2.f;
+		scenes[DemoArm].model_instances[arm].root.children[0].children[1].transform.pitch = (sin(elapsed_time*3.f)+1.f)/2.f;
+
+		scenes[DemoArm].model_instances[arm2].root.transform.yaw -= dt*0.7;
+		scenes[DemoArm].model_instances[arm2].root.children[0].transform.yaw = sin(elapsed_time*0.9f)*2.f;
+		scenes[DemoArm].model_instances[arm2].root.children[0].children[0].transform.pitch = (sin(elapsed_time*2.f)+1.f)/2.f;
+		scenes[DemoArm].model_instances[arm2].root.children[0].children[1].transform.pitch = (cos(elapsed_time*2.f)+1.f)/2.f;
 
 		if (viewport_dirty) {
 			renderer.set_projection(glm::radians(50.f), aspect_ratio, 0.15f, 1000.f);
@@ -232,6 +278,11 @@ void DefineGUI()
 	{
 		ImGui::Begin("3DG");
 		ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
+		if (ImGui::Button("<")) decrement_current_scene();
+		ImGui::SameLine();
+		ImGui::TextUnformatted(scenes[current_scene].name.c_str());
+		ImGui::SameLine();
+		if (ImGui::Button(">")) increment_current_scene();
 		ImGui::Checkbox("Lighting", &lighting_enabled);
 		ImGui::Checkbox("Wireframe", &is_wireframe);
 		ImGui::End();

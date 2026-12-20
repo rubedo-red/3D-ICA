@@ -10,6 +10,7 @@ const uint max_lights = 16;
 struct Material {
 	vec3 tint;
 	vec3 specular;
+	vec3 emissive;
 	float shininess;
 	sampler2D diffuse_map;
 	sampler2D specular_map;
@@ -82,7 +83,7 @@ void main(void) {
 		}
 
 		lighting.diffuse += ambient_light;
-		fragment_colour = vec4((base_color * lighting.diffuse + lighting.specular), 1.f);
+		fragment_colour = vec4(material.emissive + (base_color * lighting.diffuse + lighting.specular), 1.f);
 	} else {
 		fragment_colour = vec4(material.tint, 1.f) * texture(material.diffuse_map, uv);
 	}

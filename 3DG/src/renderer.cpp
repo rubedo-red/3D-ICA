@@ -20,6 +20,7 @@ MeshShaderUniformLocations::MeshShaderUniformLocations(GLuint mesh_shader) {
 	material_tint = glGetUniformLocation(mesh_shader, "material.tint");
 	material_specular = glGetUniformLocation(mesh_shader, "material.specular");
 	material_shininess = glGetUniformLocation(mesh_shader, "material.shininess");
+	material_emissive = glGetUniformLocation(mesh_shader, "material.emissive");
 	material_diffuse_map = glGetUniformLocation(mesh_shader, "material.diffuse_map");
 	material_specular_map = glGetUniformLocation(mesh_shader, "material.specular_map");
 	material_normal_map = glGetUniformLocation(mesh_shader, "material.normal_map");
@@ -183,8 +184,9 @@ void Renderer::render_model_node(const ModelInstance& model_instance, const Mode
 		glUniform1i(mesh_uniforms.material_specular_map, 1);
 		glUniform1i(mesh_uniforms.material_normal_map, 2);
 
-		glUniform3fv(mesh_uniforms.material_tint, 1, glm::value_ptr(mesh.material.tint));
+		glUniform3fv(mesh_uniforms.material_tint, 1, glm::value_ptr(mesh.material.tint*node.color));
 		glUniform3fv(mesh_uniforms.material_specular, 1, glm::value_ptr(mesh.material.specular));
+		glUniform3fv(mesh_uniforms.material_emissive, 1, glm::value_ptr(mesh.material.emissive+node.emissive));
 		glUniform1f(mesh_uniforms.material_shininess, mesh.material.shininess);
 
 		glUniformMatrix4fv(mesh_uniforms.mesh_transform, 1, GL_FALSE, glm::value_ptr(trans));

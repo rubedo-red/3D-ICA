@@ -28,6 +28,7 @@ public:
 	SceneLights lights; 
 	Skybox skybox;
 	std::vector<ModelInstance> model_instances;
+	std::string name{"Unnamed"};
 
 	size_t add_model_instance(Model& model, const Transform& transform);
 };

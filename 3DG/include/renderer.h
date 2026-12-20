@@ -7,6 +7,7 @@ struct MeshShaderUniformLocations {
 	GLuint material_tint{0};
 	GLuint material_specular{0};
 	GLuint material_shininess{0};
+	GLuint material_emissive{0};
 	GLuint material_diffuse_map{0};
 	GLuint material_specular_map{0};
 	GLuint material_normal_map{0};
