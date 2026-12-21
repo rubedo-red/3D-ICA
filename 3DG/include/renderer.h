@@ -22,6 +22,11 @@ struct MeshShaderUniformLocations {
 	GLuint point_light_positions{0};
 	GLuint point_light_colors{0};
 	GLuint point_light_count{0};
+	GLuint spot_light_positions{0};
+	GLuint spot_light_directions{0};
+	GLuint spot_light_angles{0};
+	GLuint spot_light_colors{0};
+	GLuint spot_light_count{0};
 	GLuint use_normal_map{0};
 
 	MeshShaderUniformLocations() {};

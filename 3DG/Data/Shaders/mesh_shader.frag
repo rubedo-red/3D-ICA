@@ -28,6 +28,11 @@ uniform uint spot_light_count = 0;
 uniform vec3 point_light_positions[max_lights];
 uniform vec3 point_light_colors[max_lights];
 
+uniform vec3 spot_light_positions[max_lights];
+uniform vec3 spot_light_colors[max_lights];
+uniform vec3 spot_light_directions[max_lights];
+uniform float spot_light_angles[max_lights];
+
 uniform vec3 view_direction = {0.f, 0.f, 0.f};
 uniform vec3 view_position = {0.f, 0.f, 0.f};
 uniform vec3 ambient_light = {0.4f, 0.4f, 0.4f};
@@ -80,6 +85,16 @@ void main(void) {
 			vec3 D = point_light_positions[i] - world_pos;
 			float dist = length(D);
 			lighting = add_phong_light(lighting, blinn_phong(D, point_light_colors[i]/(dist*dist)));
+		}
+
+		for (int i=0; i<spot_light_count; ++i) {
+			vec3 D = spot_light_positions[i] - world_pos;
+			float theta = dot(normalize(D), normalize(spot_light_directions[i]));
+			if (theta > spot_light_angles[i]) {
+				float dist = length(D);
+				float mult = (theta - spot_light_angles[i])/(dist*dist);
+				lighting = add_phong_light(lighting, blinn_phong(D, spot_light_colors[i]*mult));
+			}
 		}
 
 		lighting.diffuse += ambient_light;

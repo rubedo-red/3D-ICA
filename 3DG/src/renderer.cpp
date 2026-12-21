@@ -16,26 +16,32 @@ Renderer::Renderer() :
 	set_projection(glm::radians(50.f), 1.f, 0.15f, 1000.f);
 }
 
+//could use a macro for this, probably. also UBO?
 MeshShaderUniformLocations::MeshShaderUniformLocations(GLuint mesh_shader) {
-	material_tint = glGetUniformLocation(mesh_shader, "material.tint");
-	material_specular = glGetUniformLocation(mesh_shader, "material.specular");
-	material_shininess = glGetUniformLocation(mesh_shader, "material.shininess");
-	material_emissive = glGetUniformLocation(mesh_shader, "material.emissive");
-	material_diffuse_map = glGetUniformLocation(mesh_shader, "material.diffuse_map");
-	material_specular_map = glGetUniformLocation(mesh_shader, "material.specular_map");
-	material_normal_map = glGetUniformLocation(mesh_shader, "material.normal_map");
-	directional_light_direction = glGetUniformLocation(mesh_shader, "directional_light.direction");
-	directional_light_color = glGetUniformLocation(mesh_shader, "directional_light.color");
-	view_direction = glGetUniformLocation(mesh_shader, "view_direction");
-	view_position = glGetUniformLocation(mesh_shader, "view_position");
-	ambient_light = glGetUniformLocation(mesh_shader, "ambient_light");
-	lighting_enabled = glGetUniformLocation(mesh_shader, "lighting_enabled");
-	mesh_transform = glGetUniformLocation(mesh_shader, "mesh_transform");
-	view_transform = glGetUniformLocation(mesh_shader, "view_transform");
-	point_light_positions = glGetUniformLocation(mesh_shader, "point_light_positions");
-	point_light_colors = glGetUniformLocation(mesh_shader, "point_light_colors");
-	point_light_count = glGetUniformLocation(mesh_shader, "point_light_count");
-	use_normal_map = glGetUniformLocation(mesh_shader, "use_normal_map");
+	material_tint					= glGetUniformLocation(mesh_shader, "material.tint");
+	material_specular				= glGetUniformLocation(mesh_shader, "material.specular");
+	material_shininess				= glGetUniformLocation(mesh_shader, "material.shininess");
+	material_emissive				= glGetUniformLocation(mesh_shader, "material.emissive");
+	material_diffuse_map			= glGetUniformLocation(mesh_shader, "material.diffuse_map");
+	material_specular_map			= glGetUniformLocation(mesh_shader, "material.specular_map");
+	material_normal_map				= glGetUniformLocation(mesh_shader, "material.normal_map");
+	directional_light_direction		= glGetUniformLocation(mesh_shader, "directional_light.direction");
+	directional_light_color			= glGetUniformLocation(mesh_shader, "directional_light.color");
+	view_direction					= glGetUniformLocation(mesh_shader, "view_direction");
+	view_position					= glGetUniformLocation(mesh_shader, "view_position");
+	ambient_light					= glGetUniformLocation(mesh_shader, "ambient_light");
+	lighting_enabled				= glGetUniformLocation(mesh_shader, "lighting_enabled");
+	mesh_transform 					= glGetUniformLocation(mesh_shader, "mesh_transform");
+	view_transform 					= glGetUniformLocation(mesh_shader, "view_transform");
+	point_light_positions			= glGetUniformLocation(mesh_shader, "point_light_positions");
+	point_light_colors				= glGetUniformLocation(mesh_shader, "point_light_colors");
+	point_light_count				= glGetUniformLocation(mesh_shader, "point_light_count");
+	spot_light_positions			= glGetUniformLocation(mesh_shader, "spot_light_positions");
+	spot_light_colors				= glGetUniformLocation(mesh_shader, "spot_light_colors");
+	spot_light_count				= glGetUniformLocation(mesh_shader, "spot_light_count");
+	spot_light_directions			= glGetUniformLocation(mesh_shader, "spot_light_directions");
+	spot_light_angles				= glGetUniformLocation(mesh_shader, "spot_light_angles");
+	use_normal_map					= glGetUniformLocation(mesh_shader, "use_normal_map");
 }
 
 void Renderer::set_wireframe(bool enable) {
@@ -138,23 +144,25 @@ void Renderer::render_scene(const Scene& scene, const Camera& camera) {
 	render_skybox(scene.skybox);
 
 	glUseProgram(mesh_shader);
+
+	// UBO would be good here (?)
 	glUniform1ui(mesh_uniforms.point_light_count, scene.lights.num_point_lights);
 	glUniform3fv(mesh_uniforms.point_light_positions, scene.lights.num_point_lights, glm::value_ptr(scene.lights.point_positions[0]));
 	glUniform3fv(mesh_uniforms.point_light_colors, scene.lights.num_point_lights, glm::value_ptr(scene.lights.point_colors[0]));
-
+	glUniform1ui(mesh_uniforms.spot_light_count, scene.lights.num_spot_lights);
+	glUniform3fv(mesh_uniforms.spot_light_positions, scene.lights.num_spot_lights, glm::value_ptr(scene.lights.spot_positions[0]));
+	glUniform3fv(mesh_uniforms.spot_light_colors, scene.lights.num_spot_lights, glm::value_ptr(scene.lights.spot_colors[0]));
+	glUniform3fv(mesh_uniforms.spot_light_directions, scene.lights.num_spot_lights, glm::value_ptr(scene.lights.spot_directions[0]));
+	glUniform1fv(mesh_uniforms.spot_light_angles, scene.lights.num_spot_lights, &scene.lights.spot_angles[0]);
 	glUniform3fv(mesh_uniforms.directional_light_direction, 1, glm::value_ptr(scene.lights.directional.direction));
 	glUniform3fv(mesh_uniforms.directional_light_color, 1, glm::value_ptr(scene.lights.directional.color));
 	glUniform3fv(mesh_uniforms.ambient_light, 1, glm::value_ptr(scene.lights.ambient));
-
 
 	glUniform3f(mesh_uniforms.view_direction, -view_matrix[0][2], -view_matrix[1][2], -view_matrix[2][2]);
 	glUniform3f(mesh_uniforms.view_position, camera.position.x, camera.position.y, camera.position.z);
 	glUniformMatrix4fv(mesh_uniforms.view_transform, 1, GL_FALSE, glm::value_ptr(projection_matrix*view_matrix));
 
-
-	for (auto& model: scene.model_instances) {
-		render_model(model);
-	}
+	for (auto& model: scene.model_instances) render_model(model);
 }
 
 void Renderer::render_model_node(const ModelInstance& model_instance, const ModelNode& node, glm::mat4 transform) {
