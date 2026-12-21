@@ -89,7 +89,7 @@ void main(void) {
 
 		for (int i=0; i<spot_light_count; ++i) {
 			vec3 D = spot_light_positions[i] - world_pos;
-			float theta = dot(normalize(D), normalize(spot_light_directions[i]));
+			float theta = dot(normalize(D), normalize(-spot_light_directions[i]));
 			if (theta > spot_light_angles[i]) {
 				float dist = length(D);
 				float mult = ((theta - spot_light_angles[i])/spot_light_angles[i])/(dist*dist);
