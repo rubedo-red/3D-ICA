@@ -92,7 +92,7 @@ void main(void) {
 			float theta = dot(normalize(D), normalize(spot_light_directions[i]));
 			if (theta > spot_light_angles[i]) {
 				float dist = length(D);
-				float mult = (theta - spot_light_angles[i])/(dist*dist);
+				float mult = ((theta - spot_light_angles[i])/spot_light_angles[i])/(dist*dist);
 				lighting = add_phong_light(lighting, blinn_phong(D, spot_light_colors[i]*mult));
 			}
 		}
